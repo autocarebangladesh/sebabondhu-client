@@ -75,7 +75,8 @@ export default function Navbar() {
         </ul>
       </div>
 
-      <div className="navbar-end gap-3">
+      <div className="navbar-end gap-2">
+        <Link href="/labor-jobs" className="btn btn-ghost btn-sm whitespace-nowrap">শ্রমিকের কাজ</Link>
         <button onClick={toggleTheme} className="btn btn-circle btn-ghost border border-primary/30">
           {theme === "forest" ? <Sun size={18} className="text-primary" /> : <Moon size={18} />}
         </button>
