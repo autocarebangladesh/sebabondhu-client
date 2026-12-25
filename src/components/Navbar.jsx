@@ -65,6 +65,7 @@ export default function Navbar() {
           <li><Link href="/">Home</Link></li>
           <li><Link href="/upcoming-events">Upcoming Events</Link></li>
           <li><Link href="/labor-jobs">শ্রমিকের কাজ</Link></li>
+          {session?.user?.email?.toLowerCase() === "sastrading52@gmail.com" && <li><Link href="/admin/labor">Admin Dashboard</Link></li>}
           {session?.user && (
             <>
               <li><Link href="/create-event">Create Event</Link></li>
@@ -108,6 +109,7 @@ export default function Navbar() {
                 <li><Link href="/profile">My Profile</Link></li>
                 <li className="md:hidden"><Link href="/upcoming-events">Upcoming Events</Link></li>
                 <li className="md:hidden"><Link href="/labor-jobs">শ্রমিকের কাজ</Link></li>
+                {session?.user?.email?.toLowerCase() === "sastrading52@gmail.com" && <li><Link href="/admin/labor">Admin Dashboard</Link></li>}
                 <li className="md:hidden"><Link href="/create-event">Create Event</Link></li>
                 <li className="md:hidden"><Link href="/manage-events">Manage Events</Link></li>
                 <li className="md:hidden"><Link href="/joined-events">Joined Events</Link></li>
