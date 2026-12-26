@@ -17,23 +17,7 @@ export default function Navbar() {
     document.documentElement.setAttribute("data-theme", savedTheme);
   }, []);
 
-  useEffect(() => {
-    if (session?.user?.email) {
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/jwt`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: session.user.email }),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.token) {
-            localStorage.setItem("access-token", data.token);
-          }
-        });
-    } else {
-      localStorage.removeItem("access-token");
-    }
-  }, [session]);
+
 
   const toggleTheme = () => {
     const nextTheme = theme === "forest" ? "emerald" : "forest";
@@ -44,7 +28,6 @@ export default function Navbar() {
 
   const handleLogout = async () => {
     await authClient.signOut();
-    localStorage.removeItem("access-token");
     toast.success("Logged out successfully");
     router.push("/login");
   };
