@@ -59,7 +59,8 @@ export default function CompanyFinancePage() {
     const sum = (kind, category) => filtered.filter(x => x.kind === kind && (!category || x.category === category)).reduce((n, x) => n + x.amount, 0);
     const workforceIncome = sum("income", "customer_collection");
     const workforceCosts = ["worker_wage", "travel", "other_cost", "refund"].reduce((n, c) => n + sum("expense", c), 0);
-    const totalIncome = sum("income");\n    const monthlyIncome = events.filter(x => x.kind === "income" && x.date.startsWith(month)).reduce((n, x) => n + x.amount, 0);
+    const totalIncome = sum("income");
+    const monthlyIncome = events.filter(x => x.kind === "income" && x.date.startsWith(month)).reduce((n, x) => n + x.amount, 0);
     const totalExpense = sum("expense");
     const group = keyFn => {
       const map = new Map();
@@ -109,7 +110,9 @@ export default function CompanyFinancePage() {
   if (isPending) return <main className="p-8">অ্যাকাউন্ট যাচাই হচ্ছে...</main>;
   if (session?.user?.email?.toLowerCase() !== ADMIN) return <main className="mx-auto max-w-xl p-8"><h1 className="text-2xl font-bold">Owner Admin লগইন প্রয়োজন</h1><Link className="btn btn-primary mt-4" href="/login">লগইন</Link></main>;
 
-  const monthlyTarget = 2000000;\n  const targetProgress = Math.min(100, (report.monthlyIncome / monthlyTarget) * 100);\n  const cards = [
+  const monthlyTarget = 2000000;
+  const targetProgress = Math.min(100, (report.monthlyIncome / monthlyTarget) * 100);
+  const cards = [
     ["সার্ভিস কমিশন", report.service],
     ["দোকানের বিজ্ঞাপন আয়", report.shop],
     ["স্পন্সর আয়", report.sponsor],
@@ -129,7 +132,7 @@ export default function CompanyFinancePage() {
       <div className="mt-5 rounded-2xl bg-white/10 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm text-white/80">এই মাসের আয়ের লক্ষ্য</span><strong className="text-xl">{money(monthlyTarget)}</strong></div>
         <div className="mt-2 h-3 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-emerald-400" style={{ width: targetProgress + "%" }} /></div>
-        <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm"><span>আয় হয়েছে: {money(report.monthlyIncome)}</span><span>{targetProgress.toLocaleString("bn-BD", { maximumFractionDigits: 1 })}%</span><span>বাকি: {money(Math.max(0, monthlyTarget-report.totalIncome))}</span></div>
+        <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm"><span>আয় হয়েছে: {money(report.monthlyIncome)}</span><span>{targetProgress.toLocaleString("bn-BD", { maximumFractionDigits: 1 })}%</span><span>বাকি: {money(Math.max(0, monthlyTarget-report.monthlyIncome))}</span></div>
       </div>
       <div className="mt-3 text-sm text-white/75">৬৪ জেলার তালিকা: {data.districts.length.toLocaleString("bn-BD")}টি · সক্রিয় প্রতিনিধি থাকা জেলা: {report.activeOfficeCount.toLocaleString("bn-BD")}টি</div>
       <div className="mt-5 flex flex-wrap gap-2">
