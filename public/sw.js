@@ -28,15 +28,22 @@ self.addEventListener("fetch", (event) => {
 
   // Never cache API calls, authenticated pages, forms, or user-specific content.
   if (request.mode === "navigate" && url.pathname === "/") {
-    event.respondWith(
-      fetch(request).then((response) => {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
         if (response.ok && response.type === "basic") {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put("/", copy));
+          try {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put("/", response.clone());
+          } catch {
+            // A cache quota/storage error must not break the online homepage.
+          }
         }
         return response;
-      }).catch(async () => (await caches.match("/")) || (await caches.match(OFFLINE_URL)))
-    );
+      } catch {
+        return (await caches.match("/")) || (await caches.match(OFFLINE_URL));
+      }
+    })());
     return;
   }
 
