@@ -75,3 +75,66 @@ $$;
 
 revoke all on function public.assign_company_work_order_workers(uuid, uuid[]) from public, anon, authenticated;
 grant execute on function public.assign_company_work_order_workers(uuid, uuid[]) to service_role;
+
+create or replace function public.record_company_worker_wage_payment(
+  p_work_order_id uuid,
+  p_assignment_id uuid,
+  p_amount numeric,
+  p_payment_method text,
+  p_recorded_by uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_assignment public.company_work_assignments%rowtype;
+  v_remaining numeric;
+  v_total_paid numeric;
+  v_payment public.company_work_payments%rowtype;
+begin
+  if p_amount is null or p_amount <= 0 then
+    raise exception 'পরিশোধের টাকা শূন্য বা ঋণাত্মক হতে পারবে না।' using errcode = '22023';
+  end if;
+
+  select * into v_assignment
+  from public.company_work_assignments
+  where id = p_assignment_id and work_order_id = p_work_order_id
+  for update;
+
+  if not found then
+    raise exception 'এই কাজের কর্মী বরাদ্দ পাওয়া যায়নি।' using errcode = 'P0002';
+  end if;
+
+  v_remaining := greatest(0, v_assignment.agreed_wage - v_assignment.paid_amount);
+  if p_amount > v_remaining then
+    raise exception 'পরিশোধের টাকা বাকি মজুরির বেশি।' using errcode = '22023';
+  end if;
+
+  v_total_paid := v_assignment.paid_amount + p_amount;
+
+  update public.company_work_assignments
+  set paid_amount = v_total_paid,
+      wage_payment_status = case when v_total_paid >= agreed_wage then 'paid' else 'unpaid' end,
+      paid_at = case when v_total_paid >= agreed_wage then now() else null end
+  where id = p_assignment_id
+  returning * into v_assignment;
+
+  insert into public.company_work_payments (
+    work_order_id, payment_type, amount, payment_method, reference_note, recorded_by
+  ) values (
+    p_work_order_id, 'worker_wage', p_amount, p_payment_method,
+    'কর্মী বরাদ্দ ID: ' || p_assignment_id::text, p_recorded_by
+  ) returning * into v_payment;
+
+  return jsonb_build_object(
+    'success', true,
+    'assignment', to_jsonb(v_assignment),
+    'payment', to_jsonb(v_payment)
+  );
+end;
+$$;
+
+revoke all on function public.record_company_worker_wage_payment(uuid, uuid, numeric, text, uuid) from public, anon, authenticated;
+grant execute on function public.record_company_worker_wage_payment(uuid, uuid, numeric, text, uuid) to service_role;
