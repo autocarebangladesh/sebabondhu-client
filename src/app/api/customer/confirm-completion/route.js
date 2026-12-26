@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 const URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 const normalizePhone = (value) => {
-  const digits = String(value || "").replace(/\\D/g, "");
-  return /^8801\\d{9}$/.test(digits) ? "0" + digits.slice(2) : digits;
+  const digits = String(value || "").replace(/\D/g, "");
+  return /^8801\d{9}$/.test(digits) ? "0" + digits.slice(2) : digits;
 };
 async function db(path, options = {}) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -27,7 +27,7 @@ export async function POST(request) {
     const body = await request.json();
     const code = String(body.booking_code || "").trim().toUpperCase();
     const phone = normalizePhone(body.phone);
-    if (!/^SB-[A-Z0-9]{10}$/.test(code) || !/^01\\d{9}$/.test(phone)) {
+    if (!/^SB-[A-Z0-9]{10}$/.test(code) || !/^01\d{9}$/.test(phone)) {
       return NextResponse.json({ error: "সঠিক বুকিং আইডি ও মোবাইল নম্বর দিন।" }, { status: 400 });
     }
     const bookings = await db("bookings?select=id,status,customer_phone,final_amount,assigned_provider_id,customer_confirmed_completion,service_types(name_bn,service_categories(name_bn))&booking_code=eq." + encodeURIComponent(code) + "&limit=1");
