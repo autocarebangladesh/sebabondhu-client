@@ -14,11 +14,11 @@ async function db(path, options = {}) {
 export async function GET(req) {
   if (!(await admin(req))) return NextResponse.json({ error: "অ্যাডমিন অনুমতি প্রয়োজন।" }, { status: 403 });
   try {
-    const [bookings, representatives] = await Promise.all([
-      db("bookings?select=id,booking_code,customer_name,customer_phone,address,details,preferred_at,status,is_urgent,urgency_note,booking_channel,created_at,updated_at,assigned_rep_id,districts(district_name),service_types(name_bn)&order=created_at.desc&limit=150"),
-      db("representatives?select=id,full_name,phone,email,district_ids&is_active=eq.true&order=full_name")
+    const [bookings, representatives, providers] = await Promise.all([
+      db("bookings?select=id,booking_code,customer_name,customer_phone,address,details,preferred_at,status,is_urgent,urgency_note,booking_channel,created_at,updated_at,assigned_rep_id,assigned_provider_id,district_id,districts(district_name),service_types(name_bn)&order=created_at.desc&limit=150"),
+      db("representatives?select=id,full_name,phone,email,district_ids&is_active=eq.true&order=full_name"),\n      db("provider_profiles?select=id,business_name,contact_phone,district_id,districts(district_name)&verification_status=eq.approved&order=business_name")
     ]);
-    return NextResponse.json({ bookings, representatives });
+    return NextResponse.json({ bookings, representatives, providers });
   } catch (error) { return NextResponse.json({ error: error.message }, { status: 503 }); }
 }
 export async function PATCH(req) {
@@ -28,15 +28,15 @@ export async function PATCH(req) {
     const body = await req.json();
     const id = String(body.id || "");
     const status = String(body.status || "");
-    const repId = body.assigned_rep_id == null || body.assigned_rep_id === "" ? null : String(body.assigned_rep_id);
+    const repId = body.assigned_rep_id == null || body.assigned_rep_id === "" ? null : String(body.assigned_rep_id);\n    const providerId = body.assigned_provider_id == null || body.assigned_provider_id === "" ? null : String(body.assigned_provider_id);
     const allowed = ["new", "representative_accepted", "provider_assigned", "in_progress", "completed", "cancelled"];
     if (!/^[0-9a-f-]{36}$/i.test(id) || !allowed.includes(status)) return NextResponse.json({ error: "সঠিক বুকিং ও অবস্থা নির্বাচন করুন।" }, { status: 400 });
-    if (repId && !/^[0-9a-f-]{36}$/i.test(repId)) return NextResponse.json({ error: "সঠিক প্রতিনিধি নির্বাচন করুন।" }, { status: 400 });
+    if (repId && !/^[0-9a-f-]{36}$/i.test(repId)) return NextResponse.json({ error: "সঠিক প্রতিনিধি নির্বাচন করুন।" }, { status: 400 });\n    if (providerId && !/^[0-9a-f-]{36}$/i.test(providerId)) return NextResponse.json({ error: "সঠিক সেবাদাতা নির্বাচন করুন।" }, { status: 400 });
     if (repId) {
       const reps = await db(`representatives?id=eq.${repId}&is_active=eq.true&select=id`);
       if (!reps?.length) return NextResponse.json({ error: "সক্রিয় প্রতিনিধি পাওয়া যায়নি।" }, { status: 400 });
     }
-    const before = await db(`bookings?id=eq.${id}&select=id,status,assigned_rep_id`);
+    const before = await db(`bookings?id=eq.${id}&select=id,status,assigned_rep_id,district_id`);
     if (!before?.length) return NextResponse.json({ error: "বুকিং পাওয়া যায়নি।" }, { status: 404 });
     const old = before[0];
     const updated = await db(`bookings?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ status, assigned_rep_id: repId, updated_at: new Date().toISOString() }) });
