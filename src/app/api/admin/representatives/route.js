@@ -92,6 +92,7 @@ export async function PATCH(req) {
       const inactive = await db("representatives?is_active=eq.false&select=id");
       for (const rep of inactive || []) {
         await db("representative_access_sessions?representative_id=eq." + rep.id, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+        await db("representative_access_attempts?representative_id=eq." + rep.id, { method: "DELETE", headers: { Prefer: "return=minimal" } });
         await db("representatives?id=eq." + rep.id, { method: "PATCH", body: JSON.stringify({ access_code_hash: null }) });
       }
       return NextResponse.json({ success: true, result, message: new_rep_id ? "জেলার দায়িত্ব নতুন প্রতিনিধিকে দেওয়া হয়েছে।" : "জেলার দায়িত্ব সরিয়ে অফিসটি খালি রাখা হয়েছে।" });
@@ -104,6 +105,7 @@ export async function PATCH(req) {
       const access_code = randomBytes(8).toString("hex").toUpperCase();
       const access_code_hash = createHash("sha256").update(access_code).digest("hex");
       await db("representative_access_sessions?representative_id=eq." + id, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+      await db("representative_access_attempts?representative_id=eq." + id, { method: "DELETE", headers: { Prefer: "return=minimal" } });
       const rows = await db("representatives?id=eq." + id, { method: "PATCH", body: JSON.stringify({ access_code_hash, access_code_issued_at: new Date().toISOString(), access_code_used_at: null }) });
       return NextResponse.json({ representative: rows?.[0], access_code, message: "নতুন Access Code তৈরি হয়েছে। নিরাপদে অফিসারকে দিন; পরে আর দেখা যাবে না।" });
     }
@@ -114,6 +116,7 @@ export async function PATCH(req) {
     });
     if (!rows?.length) return NextResponse.json({ error: "প্রতিনিধি পাওয়া যায়নি।" }, { status: 404 });
     await db("representative_access_sessions?representative_id=eq." + id, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+    await db("representative_access_attempts?representative_id=eq." + id, { method: "DELETE", headers: { Prefer: "return=minimal" } });
     return NextResponse.json({ representative: rows[0], message: is_active ? "অ্যাকাউন্ট চালু হয়েছে। নতুন Access Code দিতে হবে।" : "অফিসারের প্রবেশ বন্ধ এবং সব ডিভাইসের অনুমতি বাতিল হয়েছে।" });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 503 });
