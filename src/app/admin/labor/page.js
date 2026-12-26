@@ -1,12 +1,16 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-async function authorizedFetch(url, options = {}) { const token = localStorage.getItem("access-token"); return fetch(url, { ...options, headers: { ...(options.headers || {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) } }); }
 import Link from "next/link";
 
+async function authorizedFetch(url, options = {}) {
+  const token = localStorage.getItem("access-token");
+  return fetch(url, { ...options, headers: { ...(options.headers || {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
+}
 const workerTypes = { daily_laborer: "সাধারণ দিনমজুর", agricultural_worker: "কৃষিশ্রমিক", construction_worker: "নির্মাণশ্রমিক" };
 
 export default function LaborAdminPage() {
-  const [data, setData] = useState({ workers: [], jobs: [] });
+  const [data, setData] = useState({ workers: [], jobs: [], representatives: [] });
+  const [assignments, setAssignments] = useState({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -18,7 +22,17 @@ export default function LaborAdminPage() {
       const response = await authorizedFetch("/api/admin/labor-moderation", { cache: "no-store" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "তথ্য লোড করা যায়নি।");
-      setData({ workers: result.workers || [], jobs: result.jobs || [] });
+      setData({ workers: result.workers || [], jobs: result.jobs || [], representatives: result.representatives || [] });
+      setAssignments(previous => {
+        const next = { ...previous };
+        for (const worker of result.workers || []) {
+          if (!next[worker.id]) {
+            const matching = (result.representatives || []).find(rep => (rep.district_ids || []).includes(worker.district_id));
+            next[worker.id] = matching?.id || "";
+          }
+        }
+        return next;
+      });
     } catch (e) { setError(e.message); }
     finally { setLoading(false); }
   }, []);
@@ -28,13 +42,14 @@ export default function LaborAdminPage() {
   async function update(kind, id, status) {
     const key = kind + id; setBusy(key); setError(""); setMessage("");
     try {
+      const payload = { kind, id, status };
+      if (kind === "worker" && status === "verified") payload.representative_id = assignments[id] || "";
       const response = await authorizedFetch("/api/admin/labor-moderation", {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind, id, status }),
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "পরিবর্তন করা যায়নি।");
-      setMessage("পরিবর্তন সফল হয়েছে।");
+      setMessage(kind === "worker" && status === "verified" ? "শ্রমিক যাচাই হয়েছে এবং নির্বাচিত প্রতিনিধির দায়িত্বে যুক্ত হয়েছে।" : "পরিবর্তন সফল হয়েছে।");
       await load();
     } catch (e) { setError(e.message); }
     finally { setBusy(""); }
@@ -42,11 +57,11 @@ export default function LaborAdminPage() {
 
   return <main className="min-h-screen bg-base-200 px-4 py-8">
     <div className="mx-auto max-w-6xl">
-      <Link href="/" className="link link-primary text-sm">← মূল পেজ</Link>
+      <Link href="/admin" className="link link-primary text-sm">← অ্যাডমিন ড্যাশবোর্ড</Link>
       <div className="mt-4 rounded-3xl bg-gradient-to-r from-emerald-950 to-emerald-700 p-7 text-white">
         <p className="text-sm text-emerald-200">SEBABONDHU • OWNER ADMIN</p>
         <h1 className="mt-2 text-3xl font-bold">শ্রমিক ব্যবস্থাপনা</h1>
-        <p className="mt-2 text-white/75">শ্রমিক যাচাই এবং নতুন কাজের বিজ্ঞপ্তি প্রকাশ করুন।</p>
+        <p className="mt-2 text-white/75">শ্রমিক যাচাই করুন, জেলা অনুযায়ী প্রতিনিধি বরাদ্দ করুন এবং কাজের বিজ্ঞপ্তি প্রকাশ করুন।</p>
         <div className="mt-5 flex flex-wrap gap-3">
           <span className="rounded-xl bg-white/15 px-4 py-2">যাচাই অপেক্ষমাণ শ্রমিক: {data.workers.length}</span>
           <span className="rounded-xl bg-white/15 px-4 py-2">নতুন কাজ: {data.jobs.length}</span>
@@ -57,20 +72,32 @@ export default function LaborAdminPage() {
       {message && <div className="alert alert-success mt-5">{message}</div>}
       {loading ? <p className="py-12 text-center">তথ্য লোড হচ্ছে...</p> : <>
         <section className="mt-8">
-          <h2 className="text-2xl font-bold">শ্রমিক যাচাই</h2>
+          <h2 className="text-2xl font-bold">শ্রমিক যাচাই ও প্রতিনিধি বরাদ্দ</h2>
+          <p className="mt-1 text-sm text-base-content/65">প্রতিনিধি শুধু নিজের দায়িত্বের জেলার শ্রমিকের হয়ে পরবর্তী সময়ে কাজে আবেদন করতে পারবেন।</p>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {data.workers.map(w => <article key={w.id} className="rounded-2xl border border-base-300 bg-base-100 p-5 shadow-sm">
-              <div className="flex items-start justify-between gap-3"><h3 className="text-lg font-bold">{w.full_name}</h3><span className="badge badge-warning">যাচাই অপেক্ষমাণ</span></div>
-              <p className="mt-2 text-sm">{workerTypes[w.worker_type] || w.worker_type}</p>
-              <p className="text-sm">মোবাইল: {w.phone}</p>
-              <p className="text-sm">এলাকা: {w.districts?.district_name || ""}, {w.upazila}, {w.union_name || ""}, {w.village || ""}</p>
-              <p className="mt-2 text-sm">দক্ষতা: {Array.isArray(w.skills) ? w.skills.join(", ") : w.skills || "উল্লেখ নেই"}</p>
-              <p className="text-sm">চাহিদার মজুরি: {w.daily_wage_min ? "৳" + w.daily_wage_min + " / দিন" : "উল্লেখ নেই"}</p>
-              <div className="mt-4 flex gap-2">
-                <button disabled={!!busy} onClick={() => update("worker", w.id, "verified")} className="btn btn-success btn-sm">{busy === "worker" + w.id ? "অপেক্ষা..." : "যাচাই করে অনুমোদন"}</button>
-                <button disabled={!!busy} onClick={() => update("worker", w.id, "rejected")} className="btn btn-error btn-outline btn-sm">বাতিল</button>
-              </div>
-            </article>)}
+            {data.workers.map(w => {
+              const eligible = data.representatives.filter(rep => (rep.district_ids || []).includes(w.district_id));
+              return <article key={w.id} className="rounded-2xl border border-base-300 bg-base-100 p-5 shadow-sm">
+                <div className="flex items-start justify-between gap-3"><h3 className="text-lg font-bold">{w.full_name}</h3><span className="badge badge-warning">যাচাই অপেক্ষমাণ</span></div>
+                <p className="mt-2 text-sm">{workerTypes[w.worker_type] || w.worker_type}</p>
+                <p className="text-sm">মোবাইল: {w.phone}</p>
+                <p className="text-sm">এলাকা: {w.districts?.district_name || ""}, {w.upazila}, {w.union_name || ""}, {w.village || ""}</p>
+                <p className="mt-2 text-sm">দক্ষতা: {Array.isArray(w.skills) ? w.skills.join(", ") : w.skills || "উল্লেখ নেই"}</p>
+                <p className="text-sm">চাহিদার মজুরি: {w.daily_wage_min ? "৳" + w.daily_wage_min + " / দিন" : "উল্লেখ নেই"}</p>
+                <label className="form-control mt-4">
+                  <span className="label-text mb-1">এই জেলার দায়িত্বপ্রাপ্ত প্রতিনিধি</span>
+                  <select className="select select-bordered" value={assignments[w.id] || ""} onChange={e => setAssignments(p => ({ ...p, [w.id]: e.target.value }))}>
+                    <option value="">প্রতিনিধি নির্বাচন করুন</option>
+                    {eligible.map(rep => <option key={rep.id} value={rep.id}>{rep.full_name} · {rep.phone}</option>)}
+                  </select>
+                </label>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button disabled={!!busy || !assignments[w.id]} onClick={() => update("worker", w.id, "verified")} className="btn btn-success btn-sm">{busy === "worker" + w.id ? "অপেক্ষা..." : "যাচাই + প্রতিনিধি বরাদ্দ"}</button>
+                  <button disabled={!!busy} onClick={() => update("worker", w.id, "rejected")} className="btn btn-error btn-outline btn-sm">বাতিল</button>
+                </div>
+                {!eligible.length && <p className="mt-2 text-xs text-error">এই জেলায় সক্রিয় প্রতিনিধি নেই। আগে প্রতিনিধি যোগ করুন।</p>}
+              </article>;
+            })}
             {!data.workers.length && <p className="rounded-xl bg-base-100 p-6 text-base-content/60">এখন কোনো শ্রমিক যাচাইয়ের অপেক্ষায় নেই।</p>}
           </div>
         </section>
@@ -93,7 +120,7 @@ export default function LaborAdminPage() {
           </div>
         </section>
       </>}
-      <p className="mt-8 text-xs text-base-content/50">এই প্যানেলটি শুধু অনুমোদিত Owner Admin ইমেইল থেকে লগইন করলে ব্যবহার করা যাবে।</p>
+      <p className="mt-8 text-xs text-base-content/50">এই প্যানেলটি শুধু অনুমোদিত Owner Admin অ্যাকাউন্ট থেকে ব্যবহার করা যাবে।</p>
     </div>
   </main>;
 }
