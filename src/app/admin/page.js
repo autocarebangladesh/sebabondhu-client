@@ -6,7 +6,8 @@ import { authClient } from "@/lib/auth-client";
 
 const sections = [
   { href: "/admin/bookings", title: "সেবা বুকিং", description: "নতুন বুকিং দেখুন, প্রতিনিধি ও সেবাদাতা বরাদ্দ করুন।", icon: "📋" },
-  { href: "/admin/labor", title: "শ্রমিক ও কাজ", description: "শ্রমিক যাচাই করুন এবং কাজের বিজ্ঞপ্তি প্রকাশ করুন।", icon: "👷" },
+  { href: "/admin/labor", title: "শ্রমিক ও কাজ", description: "বাইরের শ্রমিকের নিবন্ধন ও কাজের বিজ্ঞপ্তি।", icon: "👷" },
+  { href: "/admin/company-workforce", title: "নিজস্ব কর্মী ও মজুরি", description: "কোম্পানির কর্মী নিবন্ধন, গ্রাহকের দর, কর্মী বরাদ্দ ও মজুরি হিসাব।", icon: "🧰" },
   { href: "/admin/providers", title: "সেবাদাতা", description: "নতুন সেবাদাতার আবেদন অনুমোদন বা বাতিল করুন।", icon: "🛠️" },
   { href: "/admin/representatives", title: "প্রতিনিধি", description: "প্রতিনিধি যোগ করুন এবং দায়িত্বের জেলা নির্ধারণ করুন।", icon: "🧑‍💼" },
   { href: "/admin/complaints", title: "অভিযোগ", description: "গ্রাহকের অভিযোগ পর্যালোচনা ও সমাধান করুন।", icon: "🛡️" },
