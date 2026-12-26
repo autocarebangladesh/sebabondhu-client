@@ -1,9 +1,92 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth";
+
 const ADMIN_EMAIL = "sastrading52@gmail.com";
 const SUPABASE_URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
-async function allowed(req){const u=await getAuthenticatedUser(req);return u?.email?.toLowerCase()===ADMIN_EMAIL;}
-async function db(path,options={}){const key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!key)throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing.");const r=await fetch(`${SUPABASE_URL}/rest/v1/${path}`,{...options,cache:"no-store",headers:{apikey:key,Authorization:`Bearer ${key}`,"Content-Type":"application/json",Prefer:"return=representation",...options.headers}});const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.message||"Database error");return d;}
-export async function GET(req){if(!(await allowed(req)))return NextResponse.json({error:"অ্যাডমিন অনুমতি প্রয়োজন।"},{status:403});try{const [reps,districts]=await Promise.all([db("representatives?select=id,full_name,phone,email,district_ids,is_active,created_at&order=created_at.desc"),db("districts?select=id,district_name&is_active=eq.true&order=district_name")]);return NextResponse.json({representatives:reps,districts});}catch(e){return NextResponse.json({error:e.message},{status:503});}}
-export async function POST(req){if(!(await allowed(req)))return NextResponse.json({error:"অ্যাডমিন অনুমতি প্রয়োজন।"},{status:403});try{const b=await req.json();const full_name=String(b.full_name||"").trim().slice(0,100),phone=String(b.phone||"").replace(/\\D/g,""),email=String(b.email||"").trim().toLowerCase(),district_ids=Array.isArray(b.district_ids)?[...new Set(b.district_ids.map(String))]:[];if(full_name.length<2||!/^01\\d{9}$/.test(phone)||!/^\\S+@\\S+\\.\\S+$/.test(email)||!district_ids.length||district_ids.some(x=>!/^[0-9a-f-]{36}$/i.test(x)))return NextResponse.json({error:"নাম, সঠিক মোবাইল, ইমেইল এবং অন্তত একটি জেলা নির্বাচন করুন।"},{status:400});const row=await db("representatives",{method:"POST",body:JSON.stringify({full_name,phone,email,district_ids,is_active:true})});return NextResponse.json({representative:row?.[0]}, {status:201});}catch(e){const duplicate=String(e.message).includes("representatives_email_lower_uidx");return NextResponse.json({error:duplicate?"এই ইমেইলে প্রতিনিধি আগে থেকেই আছে।":e.message},{status:duplicate?409:503});}}
-export async function PATCH(req){if(!(await allowed(req)))return NextResponse.json({error:"অ্যাডমিন অনুমতি প্রয়োজন।"},{status:403});try{const b=await req.json(),id=String(b.id||"");if(!/^[0-9a-f-]{36}$/i.test(id))return NextResponse.json({error:"সঠিক আইডি দিন।"},{status:400});const rows=await db(`representatives?id=eq.${id}`,{method:"PATCH",body:JSON.stringify({is_active:Boolean(b.is_active)})});if(!rows?.length)return NextResponse.json({error:"প্রতিনিধি পাওয়া যায়নি।"},{status:404});return NextResponse.json({representative:rows[0]});}catch(e){return NextResponse.json({error:e.message},{status:503});}}
+
+async function allowed(req) {
+  const user = await getAuthenticatedUser(req);
+  return user?.email?.toLowerCase() === ADMIN_EMAIL;
+}
+
+async function db(path, options = {}) {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing.");
+  const response = await fetch(\`\${SUPABASE_URL}/rest/v1/\${path}\`, {
+    ...options,
+    cache: "no-store",
+    headers: {
+      apikey: key,
+      Authorization: \`Bearer \${key}\`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+      ...(options.headers || {}),
+    },
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(data?.message || "Database error");
+  return data;
+}
+
+export async function GET(req) {
+  if (!(await allowed(req))) return NextResponse.json({ error: "অ্যাডমিন অনুমতি প্রয়োজন।" }, { status: 403 });
+  try {
+    const [representatives, districts] = await Promise.all([
+      db("representatives?select=id,full_name,phone,email,district_ids,is_active,created_at&order=created_at.desc"),
+      db("districts?select=id,district_name&is_active=eq.true&order=district_name"),
+    ]);
+    return NextResponse.json({ representatives, districts });
+  } catch (error) {
+    return NextResponse.json({ error: error.message }, { status: 503 });
+  }
+}
+
+export async function POST(req) {
+  if (!(await allowed(req))) return NextResponse.json({ error: "অ্যাডমিন অনুমতি প্রয়োজন।" }, { status: 403 });
+  try {
+    const body = await req.json();
+    const full_name = String(body.full_name || "").trim().slice(0, 100);
+    const phone = String(body.phone || "").replace(/\D/g, "");
+    const email = String(body.email || "").trim().toLowerCase();
+    const district_ids = Array.isArray(body.district_ids) ? [...new Set(body.district_ids.map(String))] : [];
+
+    if (
+      full_name.length < 2 ||
+      !/^01\d{9}$/.test(phone) ||
+      !/^\S+@\S+\.\S+$/.test(email) ||
+      !district_ids.length ||
+      district_ids.some((id) => !/^[0-9a-f-]{36}$/i.test(id))
+    ) {
+      return NextResponse.json({ error: "নাম, সঠিক মোবাইল, ইমেইল এবং অন্তত একটি জেলা নির্বাচন করুন।" }, { status: 400 });
+    }
+
+    const inserted = await db("representatives", {
+      method: "POST",
+      body: JSON.stringify({ full_name, phone, email, district_ids, is_active: true }),
+    });
+    return NextResponse.json({ representative: inserted?.[0] }, { status: 201 });
+  } catch (error) {
+    const duplicate = String(error.message).includes("representatives_email_lower_uidx");
+    return NextResponse.json(
+      { error: duplicate ? "এই ইমেইলে প্রতিনিধি আগে থেকেই আছে।" : error.message },
+      { status: duplicate ? 409 : 503 },
+    );
+  }
+}
+
+export async function PATCH(req) {
+  if (!(await allowed(req))) return NextResponse.json({ error: "অ্যাডমিন অনুমতি প্রয়োজন।" }, { status: 403 });
+  try {
+    const body = await req.json();
+    const id = String(body.id || "");
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: "সঠিক আইডি দিন।" }, { status: 400 });
+    const rows = await db(\`representatives?id=eq.\${id}\`, {
+      method: "PATCH",
+      body: JSON.stringify({ is_active: Boolean(body.is_active) }),
+    });
+    if (!rows?.length) return NextResponse.json({ error: "প্রতিনিধি পাওয়া যায়নি।" }, { status: 404 });
+    return NextResponse.json({ representative: rows[0] });
+  } catch (error) {
+    return NextResponse.json({ error: error.message }, { status: 503 });
+  }
+}
