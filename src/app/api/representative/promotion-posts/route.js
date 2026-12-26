@@ -14,6 +14,7 @@ export async function GET(req) {
 export async function POST(req) {
   try { const r=await rep(req);if(!r)return NextResponse.json({error:"অনুমোদিত প্রতিনিধি লগইন প্রয়োজন।"},{status:403});
     const b=await req.json(), post_id=String(b.post_id||""), platform=["facebook","whatsapp","other"].includes(b.platform)?b.platform:"facebook";
+    for (const url of [b.post_url,b.screenshot_url]) if (url && !/^https:\/\//i.test(String(url).trim())) return NextResponse.json({error:"লিংক অবশ্যই HTTPS হতে হবে।"},{status:400});
     if(!/^[0-9a-f-]{36}$/i.test(post_id))return NextResponse.json({error:"পোস্ট নির্বাচন করুন।"},{status:400});
     const posts=await db("promotion_posts?id=eq."+post_id+"&status=eq.published&select=id,target_all_districts,target_district_ids");
     if(!posts?.length)return NextResponse.json({error:"প্রকাশিত পোস্ট পাওয়া যায়নি।"},{status:404});
