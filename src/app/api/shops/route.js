@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-const URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
+const SUPABASE_URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 async function db(path, options={}) {
   if (!KEY) throw new Error("সার্ভার সেটআপ অসম্পূর্ণ।");
-  const r = await fetch(URL + "/rest/v1/" + path, { ...options, cache:"no-store", headers:{ apikey:KEY, Authorization:"Bearer "+KEY, "Content-Type":"application/json", Prefer:"return=representation", ...options.headers } });
+  const r = await fetch(SUPABASE_URL + "/rest/v1/" + path, { ...options, cache:"no-store", headers:{ apikey:KEY, Authorization:"Bearer "+KEY, "Content-Type":"application/json", Prefer:"return=representation", ...options.headers } });
   const data = await r.json().catch(()=>null);
   if (!r.ok) throw new Error(data?.message || "ডেটাবেজ অনুরোধ ব্যর্থ");
   return data;
@@ -11,7 +11,7 @@ async function db(path, options={}) {
 const phone = v => String(v||"").replace(/\D/g,"").replace(/^880/,"0");
 export async function GET(req) {
   try {
-    const {searchParams}=new URL(req.url);
+    const {searchParams}=new globalThis.URL(req.url);
     const district=searchParams.get("district");
     const category=searchParams.get("category");
     const districts=await db("districts?select=id,district_name&is_active=eq.true&order=district_name");
