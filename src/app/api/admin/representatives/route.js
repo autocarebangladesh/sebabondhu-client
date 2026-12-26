@@ -12,12 +12,12 @@ async function allowed(req) {
 async function db(path, options = {}) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing.");
-  const response = await fetch(\`\${SUPABASE_URL}/rest/v1/\${path}\`, {
+  const response = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
     ...options,
     cache: "no-store",
     headers: {
       apikey: key,
-      Authorization: \`Bearer \${key}\`,
+      Authorization: "Bearer " + key,
       "Content-Type": "application/json",
       Prefer: "return=representation",
       ...(options.headers || {}),
@@ -80,7 +80,7 @@ export async function PATCH(req) {
     const body = await req.json();
     const id = String(body.id || "");
     if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: "সঠিক আইডি দিন।" }, { status: 400 });
-    const rows = await db(\`representatives?id=eq.\${id}\`, {
+    const rows = await db("representatives?id=eq." + id, {
       method: "PATCH",
       body: JSON.stringify({ is_active: Boolean(body.is_active) }),
     });
