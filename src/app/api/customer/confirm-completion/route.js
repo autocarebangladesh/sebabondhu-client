@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 const URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 const normalizePhone = (value) => {
   const digits = String(value || "").replace(/\D/g, "");
-  return /^8801\d{9}$/.test(digits) ? "0" + digits.slice(2) : digits;
+  return /^8801\d{9}$/.test(digits) ? "0" + digits.slice(3) : digits;
 };
 async function db(path, options = {}) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
