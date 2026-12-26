@@ -10,6 +10,7 @@ const sections = [
   { href: "/admin/providers", title: "সেবাদাতা", description: "নতুন সেবাদাতার আবেদন অনুমোদন বা বাতিল করুন।", icon: "🛠️" },
   { href: "/admin/representatives", title: "প্রতিনিধি", description: "প্রতিনিধি যোগ করুন এবং দায়িত্বের জেলা নির্ধারণ করুন।", icon: "🧑‍💼" },
   { href: "/admin/complaints", title: "অভিযোগ", description: "গ্রাহকের অভিযোগ পর্যালোচনা ও সমাধান করুন।", icon: "🛡️" },
+  { href: "/admin/commissions", title: "কমিশন ও হিসাব", description: "বকেয়া কমিশন দেখুন এবং পরিশোধ যাচাই করুন।", icon: "💰" },
 ];
 
 export default function AdminHomePage() {
