@@ -13,7 +13,7 @@ const labels = {
   other_income: "অন্যান্য আয়",
   other_expense: "অন্যান্য ব্যয়",
 };
-const today = () => {
+const dateKey = value => {\n  const raw = String(value || "");\n  if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(raw)) return raw;\n  const parsed = new Date(raw);\n  return Number.isNaN(parsed.getTime()) ? "" : new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(parsed);\n};\nconst today = () => {
   const now = new Date();
   return new Date(now.getTime() + 6 * 60 * 60 * 1000).toISOString().slice(0, 10);
 };
@@ -40,10 +40,10 @@ export default function CompanyFinancePage() {
 
   const report = useMemo(() => {
     const events = [];
-    (data.serviceIncome || []).forEach(x => events.push({ kind: "income", category: "service", amount: Number(x.amount), date: String(x.date).slice(0, 10), district_id: x.district_id }));
+    (data.serviceIncome || []).forEach(x => events.push({ kind: "income", category: "service", amount: Number(x.amount), date: dateKey(x.date), district_id: x.district_id }));
     (data.representativeExpense || []).forEach(x => events.push({ kind: "expense", category: "representative", amount: Number(x.amount), date: String(x.date).slice(0, 10), district_id: x.district_id }));
     (data.workforce || []).forEach(x => events.push({ kind: x.income ? "income" : "expense", category: x.payment_type, amount: Number(x.amount), date: String(x.date).slice(0, 10), district_id: x.district_id }));
-    (data.entries || []).forEach(x => events.push({ kind: x.entry_type.endsWith("_expense") ? "expense" : "income", category: x.entry_type, amount: Number(x.amount), date: String(x.entry_date).slice(0, 10), district_id: x.district_id }));
+    (data.entries || []).forEach(x => events.push({ kind: x.entry_type.endsWith("_expense") ? "expense" : "income", category: x.entry_type, amount: Number(x.amount), date: dateKey(x.entry_date), district_id: x.district_id }));
     const now = today();
     const month = now.slice(0, 7);
     const filtered = events.filter(x => {
