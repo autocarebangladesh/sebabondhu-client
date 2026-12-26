@@ -5,7 +5,7 @@ function parseCSV(source){
  for(let i=0;i<source.length;i++){const c=source[i],n=source[i+1];if(c==='"'&&quoted&&n==='"'){field+='"';i++;}else if(c==='"'){quoted=!quoted;}else if(c===","&&!quoted){row.push(field.trim());field="";}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&n==="\n")i++;row.push(field.trim());if(row.some(Boolean))rows.push(row);row=[];field="";}else field+=c;}
  if(quoted)throw Error("CSV-তে quotation mark জোড়া নেই; ফাইলটি ঠিক করুন।");row.push(field.trim());if(row.some(Boolean))rows.push(row);
  if(rows.length<2)throw Error("CSV-তে header ও অন্তত একটি তথ্যের সারি থাকতে হবে।");
- const headers=rows[0].map(x=>x.replace(/^\uFEFF/,"").trim());
+ const headers=rows[0].map(x=>String(x||"").trim());if(headers[0]?.charCodeAt(0)===0xFEFF)headers[0]=headers[0].slice(1);
  if(new Set(headers).size!==headers.length)throw Error("CSV header-এ একই নামের কলাম একাধিকবার আছে।");
  const required=["name","category","district_id"];
  for(const key of required)if(!headers.includes(key))throw Error("CSV header-এ "+key+" কলাম আবশ্যক।");
