@@ -10,13 +10,20 @@ as $$
 declare
   v_order public.company_work_orders%rowtype;
   v_worker_count integer;
+  v_unique_worker_count integer;
   v_per_worker numeric;
 begin
   if p_worker_ids is null
      or cardinality(p_worker_ids) = 0
      or cardinality(p_worker_ids) > 100
-     or cardinality(p_worker_ids) <> (select count(distinct x) from unnest(p_worker_ids) as x) then
+     then
     raise exception 'সঠিক কর্মী নির্বাচন করুন।' using errcode = '22023';
+  end if;
+
+  select count(distinct worker_id) into v_unique_worker_count
+  from unnest(p_worker_ids) as ids(worker_id);
+  if v_unique_worker_count <> cardinality(p_worker_ids) then
+    raise exception 'একই কর্মী একাধিকবার নির্বাচন করা যাবে না।' using errcode = '22023';
   end if;
 
   select * into v_order
