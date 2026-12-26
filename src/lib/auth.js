@@ -1,2 +1,2 @@
 const URL="https://udirqzemmlqivsgsvlsf.supabase.co",KEY="sb_publishable_u-AiA_-TCqzVYX9-9HbvTA_IfGSBcYq";
-export async function getAuthenticatedUser(request){const token=request.headers.get("authorization")?.replace(/^Bearer\\s+/i,"");if(!token)return null;try{const r=await fetch(URL+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+token},cache:"no-store"});return r.ok?await r.json():null}catch{return null}}
+export async function getAuthenticatedUser(request){const token=request.headers.get("authorization")?.replace(/^Bearer\s+/i,"");if(!token)return null;try{const r=await fetch(URL+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+token},cache:"no-store"});return r.ok?await r.json():null}catch{return null}}
