@@ -12,12 +12,14 @@ async function db(path, options={}) {
 export async function GET(req) {
   if(!(await allowed(req))) return NextResponse.json({error:"Owner Admin অনুমতি প্রয়োজন।"},{status:403});
   try {
-    const [posts,reports,districts]=await Promise.all([
+    const [posts,reports,districts,reps]=await Promise.all([
       db("promotion_posts?select=*&order=created_at.desc&limit=300"),
       db("promotion_post_reports?select=*&order=reported_at.desc&limit=1000"),
-      db("districts?select=id,district_name&order=district_name")
+      db("districts?select=id,district_name&order=district_name"),
+      db("representatives?select=id,full_name,phone,district_ids")
     ]);
-    return NextResponse.json({posts,reports,districts});
+    const repMap=new Map(reps.map(x=>[x.id,x]));
+    return NextResponse.json({posts,reports:reports.map(x=>({...x,representative:repMap.get(x.representative_id)||null})),districts});
   } catch(e) { return NextResponse.json({error:e.message},{status:503}); }
 }
 export async function POST(req) {
