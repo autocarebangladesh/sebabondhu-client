@@ -93,7 +93,7 @@ export async function PATCH(req) {
       for (const rep of inactive || []) {
         await db("representative_access_sessions?representative_id=eq." + rep.id, { method: "DELETE", headers: { Prefer: "return=minimal" } });
         await db("representative_access_attempts?representative_id=eq." + rep.id, { method: "DELETE", headers: { Prefer: "return=minimal" } });
-        await db("representatives?id=eq." + rep.id, { method: "PATCH", body: JSON.stringify({ access_code_hash: null }) });
+        await db("representatives?id=eq." + rep.id, { method: "PATCH", body: JSON.stringify({ access_code_hash: null, access_code_issued_at: null, access_code_used_at: null }) });
       }
       return NextResponse.json({ success: true, result, message: new_rep_id ? "জেলার দায়িত্ব নতুন প্রতিনিধিকে দেওয়া হয়েছে।" : "জেলার দায়িত্ব সরিয়ে অফিসটি খালি রাখা হয়েছে।" });
     }
@@ -112,7 +112,7 @@ export async function PATCH(req) {
     const is_active = Boolean(body.is_active);
     const rows = await db("representatives?id=eq." + id, {
       method: "PATCH",
-      body: JSON.stringify({ is_active, access_code_hash: null, access_code_used_at: null }),
+      body: JSON.stringify({ is_active, access_code_hash: null, access_code_issued_at: null, access_code_used_at: null }),
     });
     if (!rows?.length) return NextResponse.json({ error: "প্রতিনিধি পাওয়া যায়নি।" }, { status: 404 });
     await db("representative_access_sessions?representative_id=eq." + id, { method: "DELETE", headers: { Prefer: "return=minimal" } });
