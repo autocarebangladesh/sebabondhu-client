@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createServiceBooking, getServiceCatalog } from "@/lib/service-api";
 
-const initial = { customer_name: "", customer_phone: "", district_id: "", service_type_id: "", address: "", details: "", preferred_at: "" };
+const initial = { customer_name: "", customer_phone: "", district_id: "", service_type_id: "", address: "", details: "", preferred_at: "", is_urgent: false, urgency_note: "" };
 export default function ServiceBookingPage() {
   const [form, setForm] = useState(initial);
   const [catalog, setCatalog] = useState({ districts: [], services: [] });
@@ -12,7 +12,7 @@ export default function ServiceBookingPage() {
   const [error, setError] = useState("");
   const [booking, setBooking] = useState("");
   useEffect(() => { getServiceCatalog().then(setCatalog).catch(e => setError(e.message)).finally(() => setLoading(false)); }, []);
-  const change = e => setForm(p => ({ ...p, [e.target.name]: e.target.value }));
+  const change = e => setForm(p => ({ ...p, [e.target.name]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
   async function submit(e) {
     e.preventDefault(); setSaving(true); setError("");
     try {
@@ -36,6 +36,8 @@ export default function ServiceBookingPage() {
         <label className="form-control"><span className="label-text mb-1">কোন সেবা প্রয়োজন? *</span><select className="select select-bordered" name="service_type_id" value={form.service_type_id} onChange={change} required><option value="">সেবা নির্বাচন করুন</option>{catalog.services.map(s=><option key={s.id} value={s.id}>{s.service_categories?.name_bn ? s.service_categories.name_bn+" — " : ""}{s.name_bn}</option>)}</select></label>
         <label className="form-control"><span className="label-text mb-1">সম্পূর্ণ ঠিকানা *</span><textarea className="textarea textarea-bordered" name="address" value={form.address} onChange={change} minLength={5} maxLength={500} required rows={3} placeholder="গ্রাম/এলাকা, ইউনিয়ন/ওয়ার্ড, উপজেলা"/></label>
         <label className="form-control"><span className="label-text mb-1">কাজের বিবরণ</span><textarea className="textarea textarea-bordered" name="details" value={form.details} onChange={change} maxLength={2000} rows={3} placeholder="কী সমস্যা বা কী কাজ করাতে চান?"/></label>
+        <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-error/30 bg-error/5 p-4"><input type="checkbox" className="checkbox checkbox-error" name="is_urgent" checked={form.is_urgent} onChange={change}/><span><strong className="text-error">জরুরি সেবা প্রয়োজন</strong><small className="block text-base-content/60">যত দ্রুত সম্ভব যোগাযোগের অনুরোধ যাবে।</small></span></label>
+        {form.is_urgent && <label className="form-control"><span className="label-text mb-1">জরুরি সমস্যার বিবরণ</span><textarea className="textarea textarea-bordered" name="urgency_note" value={form.urgency_note} onChange={change} maxLength={500} placeholder="কেন জরুরি, সংক্ষেপে লিখুন"/></label>}
         <label className="form-control"><span className="label-text mb-1">কখন সেবা চান? (ঐচ্ছিক)</span><input className="input input-bordered" type="datetime-local" name="preferred_at" value={form.preferred_at} onChange={change}/></label>
         <p className="rounded-xl bg-base-200 p-3 text-sm text-base-content/70">গ্রাহকের অ্যাকাউন্ট বা OTP লাগবে না। বুকিং আইডি সংরক্ষণ করুন। প্রতিনিধি যোগাযোগ করে পরবর্তী ব্যবস্থা নেবেন।</p>
         {error && <p className="text-sm text-error">{error}</p>}
