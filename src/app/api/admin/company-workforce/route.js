@@ -114,7 +114,7 @@ export async function PATCH(req) {
       const workerIds = Array.isArray(body.worker_ids) ? [...new Set(body.worker_ids.map(String))] : [];
       if (!workerIds.length || workerIds.length > 100 || workerIds.some(x => !validId(x))) return NextResponse.json({ error: "সঠিক কর্মী নির্বাচন করুন।" }, { status: 400 });
       const order = (await db("company_work_orders?id=eq." + id + "&select=id,workers_required,worker_wage_total,quote_status,status"))?.[0];
-      if (!order || order.quote_status !== "customer_approved" || !["approved","workers_assigned"].includes(order.status)) return NextResponse.json({ error: "গ্রাহকের অনুমোদিত অর্ডার ছাড়া কর্মী বরাদ্দ করা যাবে না।" }, { status: 409 });
+      if (!order || order.quote_status !== "customer_approved" || order.status !== "approved") return NextResponse.json({ error: "গ্রাহকের অনুমোদিত অর্ডার ছাড়া কর্মী বরাদ্দ করা যাবে না।" }, { status: 409 });
       if (workerIds.length !== order.workers_required) return NextResponse.json({ error: "অর্ডারে যতজন কর্মী চাওয়া হয়েছে ঠিক ততজন নির্বাচন করুন।" }, { status: 400 });
       const workers = await db("company_workers?id=in.(" + workerIds.join(",") + ")&availability_status=eq.available&verification_status=eq.verified&select=id");
       if (workers.length !== workerIds.length) return NextResponse.json({ error: "নির্বাচিত সব কর্মী যাচাইকৃত ও ফাঁকা নেই।" }, { status: 409 });
