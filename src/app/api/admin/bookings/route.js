@@ -47,7 +47,13 @@ export async function PATCH(req) {
       if (!providers?.length) return NextResponse.json({ error: "এই জেলার অনুমোদিত ও চালু সেবাদাতা পাওয়া যায়নি।" }, { status: 400 });
       if (!["provider_assigned", "in_progress", "completed"].includes(status)) return NextResponse.json({ error: "সেবাদাতা বরাদ্দের জন্য সেবাদাতা নির্ধারিত অবস্থা নির্বাচন করুন।" }, { status: 400 });
     }
-    const updated = await db("bookings?id=eq." + id, { method: "PATCH", body: JSON.stringify({ status, assigned_rep_id: repId, assigned_provider_id: providerId, updated_at: new Date().toISOString() }) });
+    const patch = { status, assigned_rep_id: repId, assigned_provider_id: providerId, updated_at: new Date().toISOString() };
+    if (body.final_amount !== undefined && body.final_amount !== null && body.final_amount !== "") {
+      const amount = Number(body.final_amount);
+      if (!Number.isFinite(amount) || amount < 0 || amount > 10000000) return NextResponse.json({ error: "চূড়ান্ত বিল ০ থেকে ১ কোটি টাকার মধ্যে দিন।" }, { status: 400 });
+      patch.final_amount = amount;
+    }
+    const updated = await db("bookings?id=eq." + id, { method: "PATCH", body: JSON.stringify(patch) });
     if (!updated?.length) return NextResponse.json({ error: "বুকিং আপডেট হয়নি।" }, { status: 409 });
     if (old.status !== status) {
       await db("booking_status_history", { method: "POST", body: JSON.stringify({ booking_id: id, old_status: old.status, new_status: status, note: "Owner Admin দ্বারা আপডেট", changed_by: user.id }) });
