@@ -1,0 +1,45 @@
+import { NextResponse } from "next/server";
+import { createHash, timingSafeEqual } from "node:crypto";
+import { getAuthenticatedUser } from "@/lib/auth";
+const URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
+async function db(path, options = {}) {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error("সার্ভার সেটআপ অসম্পূর্ণ।");
+  const response = await fetch(URL + "/rest/v1/" + path, {
+    ...options, cache: "no-store",
+    headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Prefer: "return=representation", ...(options.headers || {}) },
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(data?.message || "ডেটাবেজ অনুরোধ ব্যর্থ হয়েছে।");
+  return data;
+}
+function claims(req) {
+  const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token) return null;
+  try { return JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8")); } catch { return null; }
+}
+export async function POST(req) {
+  try {
+    const user = await getAuthenticatedUser(req);
+    const email = user?.email?.toLowerCase();
+    const jwt = claims(req);
+    if (!email || !jwt?.session_id || jwt.sub !== user.id) return NextResponse.json({ error: "আবার লগইন করুন।" }, { status: 401 });
+    const reps = await db("representatives?email=eq." + encodeURIComponent(email) + "&is_active=eq.true&select=id,access_code_hash&limit=1");
+    const rep = reps?.[0];
+    if (!rep) return NextResponse.json({ is_representative: false, authorized: true });
+    if (!rep.access_code_hash) return NextResponse.json({ error: "আপনার Access Code এখনো Admin তৈরি করেননি। Admin-এর সঙ্গে যোগাযোগ করুন।", code: "ACCESS_CODE_NOT_ISSUED" }, { status: 403 });
+    const body = await req.json().catch(() => ({}));
+    const code = String(body.access_code || "").trim().toUpperCase();
+    if (!code) return NextResponse.json({ error: "Admin-এর দেওয়া Access Code লিখুন।", code: "ACCESS_CODE_REQUIRED" }, { status: 428 });
+    if (!/^[A-F0-9]{12}$/.test(code)) return NextResponse.json({ error: "Access Code সঠিক নয়।" }, { status: 401 });
+    const supplied = Buffer.from(createHash("sha256").update(code).digest("hex"), "hex");
+    const stored = Buffer.from(rep.access_code_hash, "hex");
+    if (stored.length !== supplied.length || !timingSafeEqual(stored, supplied)) return NextResponse.json({ error: "Access Code সঠিক নয়। Admin-এর কাছ থেকে কোড মিলিয়ে নিন।" }, { status: 401 });
+    await db("representative_access_sessions?session_id=eq." + jwt.session_id, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+    await db("representative_access_sessions", { method: "POST", body: JSON.stringify({ representative_id: rep.id, session_id: jwt.session_id }) });
+    await db("representatives?id=eq." + rep.id, { method: "PATCH", body: JSON.stringify({ access_code_used_at: new Date().toISOString() }) });
+    return NextResponse.json({ is_representative: true, authorized: true, message: "অফিসার Access Code যাচাই হয়েছে। এই ডিভাইসে লগইন চালু থাকবে।" });
+  } catch (error) {
+    return NextResponse.json({ error: error.message || "Access Code যাচাই করা যায়নি।" }, { status: 503 });
+  }
+}
