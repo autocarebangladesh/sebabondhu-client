@@ -13,6 +13,7 @@ const sections = [
   { href: "/admin/complaints", title: "অভিযোগ", description: "গ্রাহকের অভিযোগ পর্যালোচনা ও সমাধান করুন।", icon: "🛡️" },
   { href: "/admin/commissions", title: "সেবাদাতা কমিশন", description: "সেবাদাতার বকেয়া কমিশন ও পরিশোধ দেখুন।", icon: "💰" },
   { href: "/admin/representative-commissions", title: "প্রতিনিধি কমিশন", description: "প্রতিনিধির কমিশনের হার নির্ধারণ ও পেমেন্ট যাচাই করুন।", icon: "🧾" },
+  { href: "/admin/promotion-posts", title: "কোম্পানির প্রচার পোস্ট", description: "কোম্পানির পোস্ট তৈরি করে ৬৪ জেলার অফিসারদের কাছে প্রকাশ করুন এবং শেয়ার রিপোর্ট দেখুন।", icon: "📢" },
 ];
 
 export default function AdminHomePage() {
