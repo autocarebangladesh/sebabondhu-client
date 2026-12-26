@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [feature/labor-marketplace]
+    branches: [main, feature/labor-marketplace]
 
 jobs:
   verify:
