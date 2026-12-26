@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Users, MapPin, Sprout, HardHat, Wrench, Truck, ShieldCheck, Headset, HandCoins, ClipboardList, Home, Zap, Snowflake, CarFront, Paintbrush, Tractor, Store, HeartPulse } from "lucide-react";
 
-const actions = [\n  { href: "/emergency", icon: HeartPulse, title: "জরুরি সহায়তা", desc: "হাসপাতাল, থানা, রক্তদাতা ও হটলাইন", tone: "bg-rose-50 text-rose-700" },
+const actions = [
+  { href: "/emergency", icon: HeartPulse, title: "জরুরি সহায়তা", desc: "হাসপাতাল, থানা, রক্তদাতা ও হটলাইন", tone: "bg-rose-50 text-rose-700" },
   { href: "/community", icon: Users, title: "শিক্ষা ও নাগরিক সেবা", desc: "চাকরি, সরকারি অফিস, বাসা, আবহাওয়া ও নিরাপত্তা", tone: "bg-sky-50 text-sky-700" },
   { href: "/services/book", icon: Wrench, title: "সেবা বুকিং", desc: "মিস্ত্রি, ইলেকট্রিশিয়ান, প্লাম্বার", tone: "bg-emerald-50 text-emerald-700" },
   { href: "/shops", icon: Store, title: "এলাকার দোকান", desc: "নিজ জেলার দোকান খুঁজুন বা যোগ করুন", tone: "bg-lime-50 text-lime-700" },
