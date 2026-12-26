@@ -8,6 +8,7 @@ const actions = [
   { href: "/labor-jobs/new", icon: HandCoins, title: "কাজ পোস্ট করুন", desc: "শ্রমিক প্রয়োজন হলে জানান", tone: "bg-violet-50 text-violet-700" },
   { href: "/workers/register", icon: Users, title: "শ্রমিক নিবন্ধন", desc: "কাজ পেতে বিনামূল্যে নাম লিখুন", tone: "bg-orange-50 text-orange-700" },
   { href: "/labor-jobs/track", icon: MapPin, title: "কাজের অবস্থা", desc: "কাজের আইডি দিয়ে দেখুন", tone: "bg-cyan-50 text-cyan-700" },
+  { href: "/complaints/new", icon: ShieldCheck, title: "অভিযোগ জানান", desc: "বুকিংয়ের সমস্যা জানিয়ে দিন", tone: "bg-rose-50 text-rose-700" },
 ];
 
 const categories = [
@@ -51,7 +52,7 @@ export default function HomePage() {
         <div className="rounded-2xl bg-emerald-950 p-5 text-white sm:p-6"><div className="flex items-center gap-2 text-emerald-200"><Users size={22}/><span className="text-xs font-bold">শ্রমিক ভাইদের জন্য</span></div><h2 className="mt-3 text-xl font-extrabold">কাজ খুঁজছেন?</h2><p className="mt-2 text-sm leading-6 text-white/75">দিনমজুর, কৃষিশ্রমিক ও নির্মাণশ্রমিক হিসেবে ফ্রিতে নিবন্ধন করুন। পড়তে বা লিখতে অসুবিধা হলে প্রতিনিধি সাহায্য করবেন।</p><Link href="/workers/register" className="btn btn-warning btn-sm mt-4 rounded-xl text-emerald-950">নিবন্ধন করুন</Link></div>
         <div className="rounded-2xl border border-base-300 bg-base-100 p-5 sm:p-6"><div className="flex items-center gap-2 text-primary"><Headset size={22}/><span className="text-xs font-bold">সহজ সহায়তা</span></div><h2 className="mt-3 text-xl font-extrabold">অনলাইনে করতে পারছেন না?</h2><p className="mt-2 text-sm leading-6 text-base-content/65">এলাকার প্রতিনিধির মাধ্যমে ফোন বা সরাসরি কাজের তথ্য দেওয়া এবং শ্রমিক নিবন্ধন করা যাবে।</p><div className="mt-4 flex items-center gap-2 text-xs font-semibold text-primary"><ShieldCheck size={17}/> যাচাই শেষে কাজের ব্যবস্থা</div></div>
       </section>
-      <footer className="mx-auto max-w-5xl px-4 pb-4 text-center text-xs text-base-content/50">সেবাবন্ধু • আপনার প্রয়োজন, আপনার জেলায়।</footer>
+      <footer className="mx-auto max-w-5xl px-4 pb-4 text-center text-xs text-base-content/50">সেবাবন্ধু • আপনার প্রয়োজন, আপনার জেলায়।<span className="mx-2">·</span><Link href="/complaints/new" className="link link-primary">অভিযোগ জানান</Link></footer>
     </main>
   );
 }
