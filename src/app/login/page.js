@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [accessCode, setAccessCode] = useState("");
   const router = useRouter();
 
   const handleLogin = async (e) => {
@@ -19,9 +20,24 @@ export default function LoginPage() {
 
     if (error) {
       toast.error(error.message || "Invalid email or password");
-    } else {
-      toast.success("Welcome back!");
-      router.push("/");
+      return;
+    }
+    const token = localStorage.getItem("access-token");
+    try {
+      const access = await fetch("/api/representative/access", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ access_code: accessCode }),
+      });
+      const result = await access.json();
+      if (!access.ok) {
+        toast.error(result.error || "অফিসার Access Code যাচাই হয়নি");
+        return;
+      }
+      toast.success("লগইন সফল হয়েছে");
+      router.push(result.is_representative ? "/representative" : "/");
+    } catch {
+      toast.error("লগইন যাচাই করা যায়নি। আবার চেষ্টা করুন।");
     }
   };
 
@@ -51,6 +67,14 @@ export default function LoginPage() {
               placeholder="••••••••"
               className="input input-bordered w-full"
             />
+          </div>
+          <div>
+            <label className="label"><span className="label-text">অফিসার Access Code (শুধু প্রতিনিধিদের জন্য)</span></label>
+            <input type="text" autoComplete="one-time-code" value={accessCode}
+              onChange={(e) => setAccessCode(e.target.value.toUpperCase().replace(/[^A-F0-9]/g, "").slice(0, 12))}
+              placeholder="Admin-এর দেওয়া ১২ অক্ষরের কোড" maxLength={12}
+              className="input input-bordered w-full" />
+            <p className="mt-1 text-xs opacity-65">গ্রাহকদের এই ঘর পূরণ করতে হবে না।</p>
           </div>
           <button type="submit" className="btn btn-primary w-full rounded-full">
             Login
