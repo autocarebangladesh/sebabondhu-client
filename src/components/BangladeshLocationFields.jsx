@@ -3,7 +3,8 @@ import locations from "@/data/bangladesh-locations.json";
 
 export default function BangladeshLocationFields({ districts = [], value = {}, onChange, required = true, className = "" }) {
   const selectedDistrict = districts.find(d => d.id === value.district_id);
-  const geoDistrict = locations.districts.find(d => d.bn === selectedDistrict?.district_name || d.name.toLowerCase() === selectedDistrict?.district_name?.toLowerCase());
+  const districtAliases = { "নড়াইল": "Narail", "নোয়াখালী": "Noakhali", "পঞ্চগড়": "Panchagarh", "ব্রাহ্মণবাড়িয়া": "Brahmanbaria", "রাঙামাটি": "Rangamati", "শরীয়তপুর": "Shariatpur" };
+  const geoDistrict = locations.districts.find(d => d.bn === selectedDistrict?.district_name || d.name === districtAliases[selectedDistrict?.district_name] || d.name.toLowerCase() === selectedDistrict?.district_name?.toLowerCase());
   const upazilas = geoDistrict ? locations.upazilas.filter(x => x.districtId === geoDistrict.id) : [];
   const selectedUpazila = upazilas.find(x => x.bn === value.upazila || x.name === value.upazila);
   const unions = selectedUpazila ? locations.unions.filter(x => x.upazilaId === selectedUpazila.id) : [];
