@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+async function authorizedFetch(url, options = {}) { const token = localStorage.getItem("access-token"); return fetch(url, { ...options, headers: { ...(options.headers || {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) } }); }
 import Link from "next/link";
 
 const workerTypes = { daily_laborer: "সাধারণ দিনমজুর", agricultural_worker: "কৃষিশ্রমিক", construction_worker: "নির্মাণশ্রমিক" };
@@ -14,7 +15,7 @@ export default function LaborAdminPage() {
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const response = await fetch("/api/admin/labor-moderation", { cache: "no-store" });
+      const response = await authorizedFetch("/api/admin/labor-moderation", { cache: "no-store" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "তথ্য লোড করা যায়নি।");
       setData({ workers: result.workers || [], jobs: result.jobs || [] });
@@ -27,7 +28,7 @@ export default function LaborAdminPage() {
   async function update(kind, id, status) {
     const key = kind + id; setBusy(key); setError(""); setMessage("");
     try {
-      const response = await fetch("/api/admin/labor-moderation", {
+      const response = await authorizedFetch("/api/admin/labor-moderation", {
         method: "PATCH", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kind, id, status }),
       });
