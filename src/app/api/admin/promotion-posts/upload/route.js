@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth";
 
@@ -7,9 +8,9 @@ const SUPABASE_URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 const BUCKET = "promotion-post-images";
 const MAX_BYTES = 5 * 1024 * 1024;
 const TYPES = new Map([
-  ["image/jpeg", "jpg"],
-  ["image/png", "png"],
-  ["image/webp", "webp"],
+  ["image/jpeg", { extension: "jpg", matches: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff }],
+  ["image/png", { extension: "png", matches: (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 }],
+  ["image/webp", { extension: "webp", matches: (b) => b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP" }],
 ]);
 
 export async function POST(req) {
@@ -29,15 +30,20 @@ export async function POST(req) {
     if (!file || typeof file.arrayBuffer !== "function") {
       return NextResponse.json({ error: "একটি ছবি নির্বাচন করুন।" }, { status: 400 });
     }
-    const extension = TYPES.get(file.type);
-    if (!extension) {
+    const imageType = TYPES.get(file.type);
+    if (!imageType) {
       return NextResponse.json({ error: "শুধু JPG, PNG অথবা WebP ছবি দেওয়া যাবে।" }, { status: 415 });
     }
     if (file.size < 1 || file.size > MAX_BYTES) {
       return NextResponse.json({ error: "ছবির সাইজ সর্বোচ্চ ৫ MB হতে পারবে।" }, { status: 413 });
     }
 
-    const objectPath = `campaigns/${crypto.randomUUID()}.${extension}`;
+    const bytes = Buffer.from(await file.arrayBuffer());
+    if (!imageType.matches(bytes)) {
+      return NextResponse.json({ error: "ছবির ফাইলের ধরন সঠিক নয়।" }, { status: 415 });
+    }
+
+    const objectPath = `campaigns/${randomUUID()}.${imageType.extension}`;
     const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${objectPath}`, {
       method: "POST",
       headers: {
@@ -47,7 +53,7 @@ export async function POST(req) {
         "Cache-Control": "public, max-age=31536000, immutable",
         "x-upsert": "false",
       },
-      body: await file.arrayBuffer(),
+      body: bytes,
       cache: "no-store",
     });
     const result = await upload.json().catch(() => null);
