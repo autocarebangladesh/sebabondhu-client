@@ -57,7 +57,7 @@ export default function ExploreBangladeshPage() {
         </div>
         <label className="form-control mt-3"><span className="mb-1 text-sm font-semibold">গ্রাম / পাড়া / মহল্লা (ঐচ্ছিক)</span><input className="input input-bordered w-full" value={area} onChange={e=>setArea(e.target.value)} placeholder="যেমন: পূর্বধলা বাজার, মোক্তারপাড়া"/></label>
         {selected && <div className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-900"><MapPin size={16} className="mr-1 inline"/>{selected}</div>}
-        <p className="mt-3 text-xs text-base-content/55">এখানে বাংলাদেশের ৮ বিভাগ, ৬৪ জেলা, ৪৯৯ উপজেলা ও ৪,৫৬৭ ইউনিয়নের অবস্থানভিত্তিক তালিকা যুক্ত আছে। গ্রামের নাম স্থানীয়ভাবে যোগ/যাচাই করতে হবে।</p>
+        <p className="mt-3 text-xs text-base-content/55">এখানে প্রাথমিক প্রশাসনিক তালিকা আছে। গ্রামের সঠিক নাম ও সীমানা সরকারি GIS Geocode থেকে মিলিয়ে নিতে হবে।</p>
       </section>
       <section className="rounded-2xl border border-base-300 bg-base-100 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-extrabold">কী খুঁজছেন?</h2><p className="mt-1 text-sm text-base-content/60">নিচের বিভাগ থেকে সরাসরি সেবায় যান।</p></div><label className="input input-bordered flex w-full items-center gap-2 sm:max-w-xs"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="সেবা খুঁজুন"/></label></div>
@@ -65,7 +65,7 @@ export default function ExploreBangladeshPage() {
           {visibleCategories.map(({title,desc,icon:Icon,href})=><Link key={title} href={href} className="rounded-xl border border-base-300 p-3 transition hover:border-primary hover:bg-primary/5"><span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon size={21}/></span><h3 className="mt-2 font-bold">{title}</h3><p className="mt-1 text-xs leading-5 text-base-content/60">{desc}</p><span className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary">দেখুন <ExternalLink size={13}/></span></Link>)}
         </div>
       </section>
-      <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950"><strong>তথ্যের স্বচ্ছতা:</strong> এলাকার সব দোকান, হাসপাতাল, পরিবহন, অফিস বা গ্রামের রাস্তার তথ্য এখনো ডাটাবেসে পূর্ণভাবে যোগ হয়নি। যাচাইকৃত তথ্যই নির্দিষ্ট তালিকায় দেখানো হবে; তথ্য না থাকলে অ্যাপ সেটিকে আছে বলে বানিয়ে দেখাবে না। জরুরি প্রয়োজনে জাতীয় জরুরি নম্বর ৯৯৯ ব্যবহার করুন।</section>
+      <section className="rounded-2xl border border-base-300 bg-base-100 p-4 text-sm leading-6"><strong>সরকারি মানচিত্র ও গ্রাম-তথ্য:</strong> <a className="link link-primary" href="https://gis.gov.bd/" target="_blank" rel="noreferrer">বাংলাদেশ GIS Geocode ও Village Name Verification</a> — সরকারি উৎসের তথ্য যাচাই করে সেবাবন্ধুতে যুক্ত করা হবে।</section>\n      <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950"><strong>তথ্যের স্বচ্ছতা:</strong> এলাকার সব দোকান, হাসপাতাল, পরিবহন, অফিস বা গ্রামের রাস্তার তথ্য এখনো ডাটাবেসে পূর্ণভাবে যোগ হয়নি। যাচাইকৃত তথ্যই নির্দিষ্ট তালিকায় দেখানো হবে; তথ্য না থাকলে অ্যাপ সেটিকে আছে বলে বানিয়ে দেখাবে না। জরুরি প্রয়োজনে জাতীয় জরুরি নম্বর ৯৯৯ ব্যবহার করুন।</section>
     </div>
   </main>;
 }
