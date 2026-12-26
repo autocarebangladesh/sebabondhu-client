@@ -19,7 +19,7 @@ export default function AdminBookingsPage() {
   useEffect(() => { load(); }, [load]);
   async function update(b, status, repId = b.assigned_rep_id || "", providerId = b.assigned_provider_id || "") {
     setBusy(b.id); setError(""); setMessage("");
-    try { await api({ method: "PATCH", body: JSON.stringify({ id: b.id, status, assigned_rep_id: repId || null, assigned_provider_id: providerId || null }) }); setMessage("বুকিং আপডেট হয়েছে।"); await load(); }
+    try { const nextStatus = providerId && ["new", "representative_accepted"].includes(status) ? "provider_assigned" : status; await api({ method: "PATCH", body: JSON.stringify({ id: b.id, status: nextStatus, assigned_rep_id: repId || null, assigned_provider_id: providerId || null }) }); setMessage("বুকিং আপডেট হয়েছে।"); await load(); }
     catch (e) { setError(e.message); } finally { setBusy(""); }
   }
   return <main className="min-h-screen bg-base-200 px-4 py-8"><div className="mx-auto max-w-6xl">
