@@ -17,6 +17,7 @@ const sections = [
   { href: "/admin/representative-commissions", title: "প্রতিনিধি কমিশন", description: "প্রতিনিধির কমিশনের হার নির্ধারণ ও পেমেন্ট যাচাই করুন।", icon: "🧾" },
   { href: "/admin/promotion-posts", title: "কোম্পানির প্রচার পোস্ট", description: "কোম্পানির পোস্ট তৈরি করে ৬৪ জেলার অফিসারদের কাছে প্রকাশ করুন এবং শেয়ার রিপোর্ট দেখুন।", icon: "📢" },
   { href: "/admin/emergency", title: "জরুরি সহায়তা তথ্য", description: "৬৪ জেলার হাসপাতাল, থানা, অ্যাম্বুলেন্স, রক্তদাতা ও ফার্মেসির তথ্য যোগ ও যাচাই করুন।", icon: "🚑" },
+  { href: "/admin/places", title: "সারা দেশের জায়গা ও সেবা", description: "হাসপাতাল, বাজার, পরিবহন, স্কুল, সরকারি অফিস ও স্থানীয় প্রতিষ্ঠানের তথ্য যোগ, সংশোধন ও যাচাই করুন।", icon: "🗺️" },
 ];
 
 export default function AdminHomePage() {
