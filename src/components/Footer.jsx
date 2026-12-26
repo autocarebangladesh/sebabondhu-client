@@ -1,46 +1,33 @@
 import Link from "next/link";
-import { Leaf } from "lucide-react";
+import { Leaf, MapPin, ShieldCheck } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="bg-base-200 border-t border-primary/20 mt-20">
-      <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+    <footer className="mt-12 border-t border-base-300 bg-base-200">
+      <div className="mx-auto grid max-w-7xl gap-9 px-5 py-10 sm:px-8 md:grid-cols-3">
         <div>
-          <Link href="/" className="flex items-center gap-2 text-2xl font-extrabold mb-3">
-            <span className="p-2 rounded-xl bg-primary text-primary-content">
-              <Leaf size={20} />
-            </span>
-            <span>Seba<span className="text-primary">Bondhu</span></span>
+          <Link href="/" className="flex items-center gap-2 text-2xl font-extrabold">
+            <span className="rounded-xl bg-primary p-2 text-primary-content"><Leaf size={20}/></span>
+            <span>সেবাবন্ধু</span>
           </Link>
-          <p className="text-sm opacity-80 leading-relaxed">
-            Connecting local volunteers to create cleaner neighborhoods, greener parks, and stronger communities across Bangladesh.
-          </p>
+          <p className="mt-4 max-w-sm text-sm leading-7 text-base-content/65">আপনার এলাকার প্রয়োজনীয় সেবা, শ্রমিকের কাজ এবং স্থানীয় কর্মীর সঙ্গে যোগাযোগের সহজ মাধ্যম।</p>
+          <p className="mt-3 flex items-center gap-2 text-sm text-base-content/60"><MapPin size={16}/> বাংলাদেশ • ৬৪ জেলা</p>
         </div>
-
         <div>
-          <h3 className="font-bold text-lg mb-3 text-primary">Quick Links</h3>
-          <ul className="space-y-2 text-sm">
-            <li><Link href="/" className="hover:text-primary">Home</Link></li>
-            <li><Link href="/upcoming-events" className="hover:text-primary">Upcoming Events</Link></li>
-            <li><Link href="/create-event" className="hover:text-primary">Organize an Event</Link></li>
+          <h3 className="font-bold">দ্রুত লিংক</h3>
+          <ul className="mt-3 space-y-3 text-sm text-base-content/70">
+            <li><Link href="/labor-jobs" className="hover:text-primary">শ্রমিকের কাজ খুঁজুন</Link></li>
+            <li><Link href="/labor-jobs/new" className="hover:text-primary">শ্রমিকের কাজ পোস্ট করুন</Link></li>
+            <li><Link href="/workers/register" className="hover:text-primary">শ্রমিক নিবন্ধন</Link></li>
+            <li><Link href="/labor-jobs/track" className="hover:text-primary">কাজের অবস্থা দেখুন</Link></li>
           </ul>
         </div>
-
         <div>
-          <h3 className="font-bold text-lg mb-3 text-primary">Connect With Us</h3>
-          <p className="text-sm opacity-80 mb-4">Daffodil Smart City, Ashulia, Dhaka</p>
-          <div className="flex gap-4">
-            <a href="https://x.com" target="_blank" className="btn btn-circle btn-sm btn-outline btn-primary">
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
-            </a>
-          </div>
+          <h3 className="font-bold">নিরাপদ ব্যবহারের কথা</h3>
+          <p className="mt-3 flex items-start gap-2 text-sm leading-7 text-base-content/70"><ShieldCheck size={18} className="mt-1 shrink-0 text-primary"/> শ্রমিক নিবন্ধন ফ্রি। কাজ পাওয়ার নামে কাউকে অগ্রিম টাকা দেবেন না। প্রতিনিধির মাধ্যমে পরিচয় যাচাই করা হবে।</p>
         </div>
       </div>
-      <div className="text-center py-4 border-t border-primary/10 text-xs opacity-70">
-        © {new Date().getFullYear()} SebaBondhu Community Platform. All rights reserved.
-      </div>
+      <div className="border-t border-base-300 px-5 py-4 text-center text-xs text-base-content/55">© {new Date().getFullYear()} সেবাবন্ধু (SEBABONDHU)। সর্বস্বত্ব সংরক্ষিত।</div>
     </footer>
   );
 }
