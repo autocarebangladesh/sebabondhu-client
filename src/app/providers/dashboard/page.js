@@ -4,7 +4,8 @@ import Link from "next/link";
 import {authClient} from "@/lib/auth-client";
 const statusLabel={new:"নতুন",representative_accepted:"প্রতিনিধি গ্রহণ করেছেন",provider_assigned:"আপনার কাছে বরাদ্দ",in_progress:"কাজ চলছে",completed:"সম্পন্ন",cancelled:"বাতিল"};
 export default function ProviderDashboard(){
- const {data:session,isPending}=authClient.useSession();\n const userId=session?.user?.id;
+ const {data:session,isPending}=authClient.useSession();
+ const userId=session?.user?.id;
  const [provider,setProvider]=useState(null),[bookings,setBookings]=useState([]),[error,setError]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState("");
  const load=useCallback(async()=>{if(!userId)return;setError("");try{const token=localStorage.getItem("access-token");const r=await fetch("/api/providers/bookings",{headers:token?{Authorization:"Bearer "+token}:{},cache:"no-store"});const d=await r.json();if(!r.ok)throw Error(d.error||"তথ্য লোড হয়নি");setProvider(d.provider);setBookings(d.bookings||[]);}catch(e){setError(e.message)}},[userId]);
  useEffect(()=>{load()},[load]);
