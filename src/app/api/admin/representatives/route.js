@@ -101,7 +101,7 @@ export async function PATCH(req) {
     if (body.action === "issue_access_code") {
       const reps = await db("representatives?id=eq." + id + "&is_active=eq.true&select=id");
       if (!reps?.length) return NextResponse.json({ error: "সক্রিয় প্রতিনিধি ছাড়া কোড দেওয়া যাবে না।" }, { status: 409 });
-      const access_code = randomBytes(6).toString("hex").toUpperCase();
+      const access_code = randomBytes(8).toString("hex").toUpperCase();
       const access_code_hash = createHash("sha256").update(access_code).digest("hex");
       await db("representative_access_sessions?representative_id=eq." + id, { method: "DELETE", headers: { Prefer: "return=minimal" } });
       const rows = await db("representatives?id=eq." + id, { method: "PATCH", body: JSON.stringify({ access_code_hash, access_code_issued_at: new Date().toISOString(), access_code_used_at: null }) });
