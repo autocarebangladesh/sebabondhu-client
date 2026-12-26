@@ -31,10 +31,22 @@ export async function POST(req) {
     const body = await req.json().catch(() => ({}));
     const code = String(body.access_code || "").trim().toUpperCase();
     if (!code) return NextResponse.json({ error: "Admin-এর দেওয়া Access Code লিখুন।", code: "ACCESS_CODE_REQUIRED" }, { status: 428 });
-    if (!/^[A-F0-9]{12}$/.test(code)) return NextResponse.json({ error: "Access Code সঠিক নয়।" }, { status: 401 });
+    const ip = String(req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim().slice(0, 100);
+    const ip_hash = createHash("sha256").update(ip).digest("hex");
+    const since = encodeURIComponent(new Date(Date.now() - 15 * 60 * 1000).toISOString());
+    const attempts = await db("representative_access_attempts?representative_id=eq." + rep.id + "&ip_hash=eq." + ip_hash + "&created_at=gte." + since + "&select=id&limit=5");
+    if (attempts.length >= 5) return NextResponse.json({ error: "অনেকবার ভুল কোড দেওয়া হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।" }, { status: 429 });
+    if (!/^[A-F0-9]{16}$/.test(code)) {
+      await db("representative_access_attempts", { method: "POST", body: JSON.stringify({ representative_id: rep.id, ip_hash }) });
+      return NextResponse.json({ error: "Access Code সঠিক নয়।" }, { status: 401 });
+    }
     const supplied = Buffer.from(createHash("sha256").update(code).digest("hex"), "hex");
     const stored = Buffer.from(rep.access_code_hash, "hex");
-    if (stored.length !== supplied.length || !timingSafeEqual(stored, supplied)) return NextResponse.json({ error: "Access Code সঠিক নয়। Admin-এর কাছ থেকে কোড মিলিয়ে নিন।" }, { status: 401 });
+    if (stored.length !== supplied.length || !timingSafeEqual(stored, supplied)) {
+      await db("representative_access_attempts", { method: "POST", body: JSON.stringify({ representative_id: rep.id, ip_hash }) });
+      return NextResponse.json({ error: "Access Code সঠিক নয়। Admin-এর কাছ থেকে কোড মিলিয়ে নিন।" }, { status: 401 });
+    }
+    await db("representative_access_attempts?representative_id=eq." + rep.id + "&ip_hash=eq." + ip_hash, { method: "DELETE", headers: { Prefer: "return=minimal" } });
     await db("representative_access_sessions?session_id=eq." + jwt.session_id, { method: "DELETE", headers: { Prefer: "return=minimal" } });
     await db("representative_access_sessions", { method: "POST", body: JSON.stringify({ representative_id: rep.id, session_id: jwt.session_id }) });
     await db("representatives?id=eq." + rep.id, { method: "PATCH", body: JSON.stringify({ access_code_used_at: new Date().toISOString() }) });
