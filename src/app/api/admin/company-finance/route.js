@@ -25,7 +25,7 @@ export async function GET(req) {
       db("commission_ledger?select=id,booking_id,commission_amount,payment_status,settled_at,created_at&order=created_at.desc&limit=5000"),
       db("bookings?select=id,district_id,customer_confirmed_completion,final_amount&limit=5000"),
       db("representative_commission_ledger?select=id,representative_id,commission_amount,payment_status,settled_at,created_at&order=created_at.desc&limit=5000"),
-      db("representatives?select=id,district_ids,full_name&limit=2000"),
+      db("representatives?select=id,district_ids,full_name,is_active&limit=2000"),
       db("company_work_payments?select=id,work_order_id,payment_type,amount,paid_at,created_at&order=created_at.desc&limit=5000"),
       db("company_work_orders?select=id,district_id,status,completed_at&limit=5000"),
       db("company_finance_entries?select=*,districts(district_name)&order=entry_date.desc,created_at.desc&limit=5000"),
@@ -50,7 +50,7 @@ export async function GET(req) {
       const isExpense = ["worker_wage", "travel", "other_cost", "refund"].includes(type);
       return { id: x.id, amount, date: x.paid_at || x.created_at, district_id: order?.district_id || null, payment_type: type, income: isIncome, expense: isExpense };
     }).filter(x => x.income || x.expense);
-    return NextResponse.json({ serviceIncome, representativeExpense, workforce, entries, districts });
+    return NextResponse.json({ serviceIncome, representativeExpense, workforce, entries, districts, representatives: reps });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 503 });
   }
