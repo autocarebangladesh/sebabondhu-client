@@ -3,6 +3,7 @@ import { ArrowRight, Users, MapPin, Sprout, HardHat, Wrench, Truck, ShieldCheck,
 
 const actions = [
   { href: "/services/book", icon: Wrench, title: "সেবা বুকিং", desc: "মিস্ত্রি, ইলেকট্রিশিয়ান, প্লাম্বার", tone: "bg-emerald-50 text-emerald-700" },
+  { href: "/company-workers/request", icon: Truck, title: "নিজস্ব কর্মী সার্ভিস", desc: "কর্মী চান? অফিসার দর ঠিক করবেন", tone: "bg-indigo-50 text-indigo-700" },
   { href: "/services/track", icon: ClipboardList, title: "বুকিং ট্র্যাক", desc: "আপনার বুকিংয়ের অবস্থা", tone: "bg-sky-50 text-sky-700" },
   { href: "/labor-jobs", icon: HardHat, title: "শ্রমিকের কাজ", desc: "নিজ এলাকার কাজ খুঁজুন", tone: "bg-amber-50 text-amber-700" },
   { href: "/labor-jobs/new", icon: HandCoins, title: "কাজ পোস্ট করুন", desc: "শ্রমিক প্রয়োজন হলে জানান", tone: "bg-violet-50 text-violet-700" },
