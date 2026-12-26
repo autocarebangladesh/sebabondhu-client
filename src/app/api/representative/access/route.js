@@ -47,10 +47,18 @@ export async function POST(req) {
       await db("representative_access_attempts", { method: "POST", body: JSON.stringify({ representative_id: rep.id, ip_hash }) });
       return NextResponse.json({ error: "Access Code সঠিক নয়। Admin-এর কাছ থেকে কোড মিলিয়ে নিন।" }, { status: 401 });
     }
+    // Atomically consume the code before granting this auth session.
+    // The hash filter ensures only one concurrent request can use the code.
+    const consumed = await db("representatives?id=eq." + rep.id + "&access_code_hash=eq." + rep.access_code_hash, {
+      method: "PATCH",
+      body: JSON.stringify({ access_code_hash: null, access_code_used_at: new Date().toISOString(), user_id: user.id }),
+    });
+    if (!consumed?.length) {
+      return NextResponse.json({ error: "এই Access Code আগে ব্যবহার হয়েছে। Admin-এর কাছ থেকে নতুন কোড নিন।", code: "ACCESS_CODE_ALREADY_USED" }, { status: 409 });
+    }
     await db("representative_access_attempts?representative_id=eq." + rep.id + "&ip_hash=eq." + ip_hash, { method: "DELETE", headers: { Prefer: "return=minimal" } });
     await db("representative_access_sessions?session_id=eq." + jwt.session_id, { method: "DELETE", headers: { Prefer: "return=minimal" } });
     await db("representative_access_sessions", { method: "POST", body: JSON.stringify({ representative_id: rep.id, session_id: jwt.session_id }) });
-    await db("representatives?id=eq." + rep.id, { method: "PATCH", body: JSON.stringify({ access_code_used_at: new Date().toISOString(), user_id: user.id }) });
     return NextResponse.json({ is_representative: true, authorized: true, message: "অফিসার Access Code যাচাই হয়েছে। এই ডিভাইসে লগইন চালু থাকবে।" });
   } catch (error) {
     return NextResponse.json({ error: error.message || "Access Code যাচাই করা যায়নি।" }, { status: 503 });
