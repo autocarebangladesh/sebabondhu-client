@@ -38,7 +38,7 @@ export default function AdminHomePage() {
         !authorized ? <section className="mt-5 rounded-2xl border border-base-300 bg-base-100 p-6">
           <h2 className="text-xl font-bold">Owner Admin লগইন প্রয়োজন</h2>
           <p className="mt-2 text-sm text-base-content/65">অ্যাডমিন ব্যবস্থাপনা ব্যবহার করতে অনুমোদিত Owner Admin অ্যাকাউন্টে লগইন করুন।</p>
-          <Link href="/login" className="btn btn-primary mt-4">লগইন করুন</Link>
+          <Link href="/admin/login" className="btn btn-primary mt-4">Admin Login</Link>
         </section> :
         <section className="mt-6 grid gap-3 sm:grid-cols-2">
           {sections.map(item => <Link key={item.href} href={item.href} className="flex min-h-32 items-start gap-4 rounded-2xl border border-base-300 bg-base-100 p-5 shadow-sm transition hover:border-primary">
