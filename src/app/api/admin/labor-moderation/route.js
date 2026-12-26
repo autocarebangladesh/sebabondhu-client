@@ -1,15 +1,10 @@
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
+import { getAuthenticatedUser } from "@/lib/auth";
 
 const ADMIN_EMAIL = "sastrading52@gmail.com";
 const SUPABASE_URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 
-async function requireAdmin() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user?.email || session.user.email.toLowerCase() !== ADMIN_EMAIL) return null;
-  return session;
-}
+async function requireAdmin(req) { const user=await getAuthenticatedUser(req); return user?.email?.toLowerCase()===ADMIN_EMAIL?user:null; }
 
 async function supabase(path, options = {}) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -30,8 +25,8 @@ async function supabase(path, options = {}) {
   return data;
 }
 
-export async function GET() {
-  if (!(await requireAdmin())) return NextResponse.json({ error: "অ্যাডমিন অনুমতি প্রয়োজন।" }, { status: 403 });
+export async function GET(request) {
+  if (!(await requireAdmin(request))) return NextResponse.json({ error: "অ্যাডমিন অনুমতি প্রয়োজন।" }, { status: 403 });
   try {
     const [workers, jobs] = await Promise.all([
       supabase("worker_profiles?select=id,full_name,phone,worker_type,district_id,upazila,union_name,village,skills,daily_wage_min,verification_status,created_at,districts(district_name)&verification_status=eq.pending&order=created_at.desc"),
