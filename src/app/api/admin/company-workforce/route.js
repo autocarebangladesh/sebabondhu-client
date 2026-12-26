@@ -138,16 +138,17 @@ export async function PATCH(req) {
       const amount = Number(body.amount);
       const remaining = Math.max(0, Number(assignment.agreed_wage) - Number(assignment.paid_amount));
       if (!Number.isFinite(amount) || amount <= 0 || amount > remaining) return NextResponse.json({ error: "পরিশোধের টাকা বাকি মজুরির বেশি বা শূন্য হতে পারবে না।" }, { status: 400 });
-      const totalPaid = Number(assignment.paid_amount) + amount;
-      const paidRows = await db("company_work_assignments?id=eq." + assignmentId, { method: "PATCH", body: JSON.stringify({
-        paid_amount: totalPaid, wage_payment_status: totalPaid >= Number(assignment.agreed_wage) ? "paid" : "unpaid",
-        paid_at: totalPaid >= Number(assignment.agreed_wage) ? new Date().toISOString() : null
-      }) });
-      await db("company_work_payments", { method: "POST", body: JSON.stringify({
-        work_order_id: id, payment_type: "worker_wage", amount, payment_method: body.payment_method || null,
-        reference_note: "কর্মী বরাদ্দ ID: " + assignmentId, recorded_by: user.id
-      }) });
-      return NextResponse.json({ assignment: paidRows?.[0], message: "কর্মীর মজুরি পরিশোধের হিসাব যোগ হয়েছে।" });
+      const payment = await db("rpc/record_company_worker_wage_payment", {
+        method: "POST",
+        body: JSON.stringify({
+          p_work_order_id: id,
+          p_assignment_id: assignmentId,
+          p_amount: amount,
+          p_payment_method: body.payment_method || null,
+          p_recorded_by: user.id,
+        }),
+      });
+      return NextResponse.json({ assignment: payment?.assignment, payment: payment?.payment, message: "কর্মীর মজুরি পরিশোধের হিসাব যোগ হয়েছে।" });
     }
 
     if (body.action === "record_confirmation") {
