@@ -111,3 +111,21 @@ test("cache storage failures do not break a successful online homepage response"
   });
   assert.equal(response.marker, "online");
 });
+
+test("install pre-caches only the public home and offline shell", async () => {
+  const harness = createHarness();
+  let waitPromise;
+  harness.listeners.install({ waitUntil(promise) { waitPromise = Promise.resolve(promise); } });
+  await waitPromise;
+  assert.equal(harness.entries.has("/"), true);
+  assert.equal(harness.entries.has("/offline"), true);
+  assert.equal(harness.entries.has("/admin"), false);
+});
+
+test("activation removes only older SebaBondhu shell caches", async () => {
+  const harness = createHarness();
+  let waitPromise;
+  harness.listeners.activate({ waitUntil(promise) { waitPromise = Promise.resolve(promise); } });
+  await waitPromise;
+  assert.deepEqual(harness.deleted, ["sebabondhu-shell-v1"]);
+});
