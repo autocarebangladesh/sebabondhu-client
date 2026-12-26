@@ -20,6 +20,7 @@ export default function TrackServicePage() {
     <section className="mt-4 rounded-3xl bg-base-100 p-6 shadow-xl sm:p-9">
       <h1 className="text-3xl font-extrabold">বুকিংয়ের অবস্থা জানুন</h1>
       <p className="mt-2 text-base-content/65">বুকিং আইডি ও বুকিংয়ের সময় দেওয়া মোবাইল নম্বর লিখুন।</p>
+      <p className="mt-3 text-sm">সমস্যা হলে <Link href="/complaints/new" className="link link-primary font-semibold">এখানে অভিযোগ জানান</Link>।</p>
       <form onSubmit={submit} className="mt-7 grid gap-4">
         <label className="form-control"><span className="label-text mb-1">বুকিং আইডি *</span><input className="input input-bordered" value={code} onChange={e=>setCode(e.target.value.toUpperCase())} required placeholder="SB-XXXXXXXXXX"/></label>
         <label className="form-control"><span className="label-text mb-1">মোবাইল নম্বর *</span><input className="input input-bordered" type="tel" inputMode="tel" value={phone} onChange={e=>setPhone(e.target.value)} required placeholder="01XXXXXXXXX"/></label>
