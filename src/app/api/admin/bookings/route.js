@@ -35,19 +35,26 @@ export async function PATCH(req) {
     if (!/^[0-9a-f-]{36}$/i.test(id) || !allowed.includes(status)) return NextResponse.json({ error: "সঠিক বুকিং ও অবস্থা নির্বাচন করুন।" }, { status: 400 });
     if (repId && !/^[0-9a-f-]{36}$/i.test(repId)) return NextResponse.json({ error: "সঠিক প্রতিনিধি নির্বাচন করুন।" }, { status: 400 });
     if (providerId && !/^[0-9a-f-]{36}$/i.test(providerId)) return NextResponse.json({ error: "সঠিক সেবাদাতা নির্বাচন করুন।" }, { status: 400 });
-    if (repId) {
-      const reps = await db("representatives?id=eq." + repId + "&is_active=eq.true&select=id");
-      if (!reps?.length) return NextResponse.json({ error: "সক্রিয় প্রতিনিধি পাওয়া যায়নি।" }, { status: 400 });
-    }
-    const before = await db("bookings?id=eq." + id + "&select=id,status,assigned_rep_id,district_id");
+    const before = await db("bookings?id=eq." + id + "&select=id,status,assigned_rep_id,assigned_provider_id,district_id");
     if (!before?.length) return NextResponse.json({ error: "বুকিং পাওয়া যায়নি।" }, { status: 404 });
     const old = before[0];
+    if (repId) {
+      const reps = await db("representatives?id=eq." + repId + "&is_active=eq.true&select=id,district_ids");
+      const rep = reps?.[0];
+      if (!rep) return NextResponse.json({ error: "সক্রিয় প্রতিনিধি পাওয়া যায়নি।" }, { status: 400 });
+      if (!Array.isArray(rep.district_ids) || !rep.district_ids.includes(old.district_id)) {
+        return NextResponse.json({ error: "এই প্রতিনিধি বুকিংয়ের জেলার দায়িত্বে নেই। আগে Admin থেকে জেলার দায়িত্ব বরাদ্দ করুন।" }, { status: 400 });
+      }
+    }
     if (providerId) {
       const providers = await db("provider_profiles?id=eq." + providerId + "&verification_status=eq.approved&is_available=eq.true&district_id=eq." + old.district_id + "&select=id");
       if (!providers?.length) return NextResponse.json({ error: "এই জেলার অনুমোদিত ও চালু সেবাদাতা পাওয়া যায়নি।" }, { status: 400 });
       if (!["provider_assigned", "in_progress", "completed"].includes(status)) return NextResponse.json({ error: "সেবাদাতা বরাদ্দের জন্য সেবাদাতা নির্ধারিত অবস্থা নির্বাচন করুন।" }, { status: 400 });
     }
-    const patch = { status, assigned_rep_id: repId, assigned_provider_id: providerId, updated_at: new Date().toISOString() };
+    const patch = { status, updated_at: new Date().toISOString() };
+    // Preserve assignments when the caller only changes booking status.
+    if (Object.prototype.hasOwnProperty.call(body, "assigned_rep_id")) patch.assigned_rep_id = repId;
+    if (Object.prototype.hasOwnProperty.call(body, "assigned_provider_id")) patch.assigned_provider_id = providerId;
     if (body.final_amount !== undefined && body.final_amount !== null && body.final_amount !== "") {
       const amount = Number(body.final_amount);
       if (!Number.isFinite(amount) || amount < 0 || amount > 10000000) return NextResponse.json({ error: "চূড়ান্ত বিল ০ থেকে ১ কোটি টাকার মধ্যে দিন।" }, { status: 400 });
