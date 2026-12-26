@@ -40,11 +40,11 @@ export async function POST(req) {
     const opening_hours=String(b.opening_hours||"").trim().slice(0,120);
     if(shop_name.length<2||owner_name.length<2||!/^01\d{9}$/.test(contact_phone)||!/^01\d{9}$/.test(whatsapp_phone)||!/^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.test(district_id)||upazila.length<2||address.length<4||shop_category.length<2)
       return NextResponse.json({error:"দোকানের নাম, মালিকের নাম, মোবাইল, জেলা, উপজেলা, ঠিকানা ও দোকানের ধরন পূরণ করুন।"},{status:400});
-    const dup=await db("local_shops?contact_phone=eq."+encodeURIComponent(contact_phone)+"&verification_status=in.(pending,approved)&select=id&limit=1");
+    const dup=await db("local_shops?contact_phone=eq."+encodeURIComponent(contact_phone)+"&verification_status=in.(approved,pending)&select=id&limit=1");
     if(dup.length) return NextResponse.json({error:"এই নম্বরে একটি দোকানের আবেদন আগে থেকেই আছে।"},{status:409});
     const district=await db("districts?id=eq."+district_id+"&is_active=eq.true&select=id");
     if(!district.length) return NextResponse.json({error:"জেলা নির্বাচন সঠিক নয়।"},{status:400});
-    const rows=await db("local_shops",{method:"POST",body:JSON.stringify({shop_name,owner_name,contact_phone,whatsapp_phone,district_id,upazila,union_name,village_or_area,address,shop_category,description,products_services,opening_hours,verification_status:"pending"})});
-    return NextResponse.json({message:"দোকানের তথ্য জমা হয়েছে। যাচাই ও অনুমোদনের পর সেবাবন্ধুতে দেখা যাবে।",shop_id:rows?.[0]?.id},{status:201});
+    const rows=await db("local_shops",{method:"POST",body:JSON.stringify({shop_name,owner_name,contact_phone,whatsapp_phone,district_id,upazila,union_name,village_or_area,address,shop_category,description,products_services,opening_hours,verification_status:"approved",is_active:true})});
+    return NextResponse.json({message:"দোকানের তথ্য প্রকাশ হয়েছে। এখনই সেবাবন্ধুর দোকান তালিকায় দেখা যাবে।",shop_id:rows?.[0]?.id},{status:201});
   } catch(e) { return NextResponse.json({error:e.message},{status:503}); }
 }
