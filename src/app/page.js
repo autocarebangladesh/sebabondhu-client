@@ -25,12 +25,18 @@ export default function HomePage() {
             <h1 className="mt-6 text-4xl font-extrabold leading-tight sm:text-6xl">আপনার প্রয়োজন,<br/><span className="text-emerald-200">আপনার জেলায়।</span></h1>
             <p className="mt-5 max-w-xl text-lg leading-8 text-white/85">বাড়ির মেরামত, কৃষিকাজ, পরিবহন কিংবা শ্রমিক—নিজ এলাকার প্রয়োজনীয় সেবা খুঁজুন। অনলাইনে অথবা প্রতিনিধির সহায়তায় কাজের কথা জানান।</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/labor-jobs" className="btn btn-warning btn-lg rounded-xl text-emerald-950">কাজ খুঁজুন <Search size={18}/></Link>
-              <Link href="/labor-jobs/new" className="btn btn-outline btn-lg rounded-xl border-white text-white hover:bg-white hover:text-emerald-950">শ্রমিকের কাজ দিন</Link>
+              <Link href="/services/book" className="btn btn-warning btn-lg rounded-xl text-emerald-950">সেবা বুকিং করুন <ArrowRight size={18}/></Link>
+              <Link href="/labor-jobs" className="btn btn-outline btn-lg rounded-xl border-white text-white hover:bg-white hover:text-emerald-950">শ্রমিকের কাজ খুঁজুন</Link>
             </div>
             <p className="mt-4 text-sm text-white/70">গ্রাহকের জন্য নাম ও মোবাইল নম্বরই যথেষ্ট। OTP নেই। শ্রমিক নিবন্ধন ফ্রি।</p>
           </div>
           <div className="relative grid grid-cols-2 gap-3 sm:gap-4">
+            <Link href="/services/book" className="group rounded-3xl border border-white/15 bg-white/10 p-5 backdrop-blur transition hover:bg-white/15 sm:p-7">
+              <Wrench size={30} className="text-emerald-200"/><h2 className="mt-4 text-xl font-bold">সেবা বুকিং</h2><p className="mt-2 text-sm leading-6 text-white/75">ইলেকট্রিশিয়ান, প্লাম্বার, এসি, গাড়ি ও অন্যান্য সেবা নিন।</p><span className="mt-5 inline-flex items-center gap-2 font-semibold text-emerald-200">বুকিং দিন <ArrowRight size={16}/></span>
+            </Link>
+            <Link href="/services/track" className="mt-8 rounded-3xl border border-white/15 bg-white/10 p-5 backdrop-blur transition hover:bg-white/15 sm:p-7">
+              <ClipboardList size={30} className="text-emerald-200"/><h2 className="mt-4 text-xl font-bold">সেবা ট্র্যাক</h2><p className="mt-2 text-sm leading-6 text-white/75">বুকিং আইডি দিয়ে কাজের অবস্থা জানুন।</p><span className="mt-5 inline-flex items-center gap-2 font-semibold text-emerald-200">অবস্থা দেখুন <ArrowRight size={16}/></span>
+            </Link>
             <Link href="/labor-jobs" className="group rounded-3xl border border-white/15 bg-white/10 p-5 backdrop-blur transition hover:bg-white/15 sm:p-7">
               <Users size={30} className="text-emerald-200"/><h2 className="mt-4 text-xl font-bold">শ্রমিকের কাজ</h2><p className="mt-2 text-sm leading-6 text-white/75">দিনমজুর, কৃষি ও নির্মাণশ্রমিকের কাজ খুঁজুন।</p><span className="mt-5 inline-flex items-center gap-2 font-semibold text-emerald-200">কাজ দেখুন <ArrowRight size={16}/></span>
             </Link>
