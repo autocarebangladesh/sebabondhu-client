@@ -6,7 +6,7 @@ async function admin(req) { const user = await getAuthenticatedUser(req); return
 async function db(path, options = {}) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured on the server.");
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...options, cache: "no-store", headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=representation", ...(options.headers || {}) } });
+  const response = await fetch(SUPABASE_URL + "/rest/v1/" + path, { ...options, cache: "no-store", headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Prefer: "return=representation", ...(options.headers || {}) } });
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new Error(data?.message || "ডেটাবেজে সমস্যা হয়েছে।");
   return data;
@@ -16,7 +16,8 @@ export async function GET(req) {
   try {
     const [bookings, representatives, providers] = await Promise.all([
       db("bookings?select=id,booking_code,customer_name,customer_phone,address,details,preferred_at,status,is_urgent,urgency_note,booking_channel,created_at,updated_at,assigned_rep_id,assigned_provider_id,district_id,districts(district_name),service_types(name_bn)&order=created_at.desc&limit=150"),
-      db("representatives?select=id,full_name,phone,email,district_ids&is_active=eq.true&order=full_name"),\n      db("provider_profiles?select=id,business_name,contact_phone,district_id,districts(district_name)&verification_status=eq.approved&is_available=eq.true&order=business_name")
+      db("representatives?select=id,full_name,phone,email,district_ids&is_active=eq.true&order=full_name"),
+      db("provider_profiles?select=id,business_name,contact_phone,district_id,districts(district_name)&verification_status=eq.approved&is_available=eq.true&order=business_name")
     ]);
     return NextResponse.json({ bookings, representatives, providers });
   } catch (error) { return NextResponse.json({ error: error.message }, { status: 503 }); }
@@ -28,21 +29,28 @@ export async function PATCH(req) {
     const body = await req.json();
     const id = String(body.id || "");
     const status = String(body.status || "");
-    const repId = body.assigned_rep_id == null || body.assigned_rep_id === "" ? null : String(body.assigned_rep_id);\n    const providerId = body.assigned_provider_id == null || body.assigned_provider_id === "" ? null : String(body.assigned_provider_id);
+    const repId = body.assigned_rep_id == null || body.assigned_rep_id === "" ? null : String(body.assigned_rep_id);
+    const providerId = body.assigned_provider_id == null || body.assigned_provider_id === "" ? null : String(body.assigned_provider_id);
     const allowed = ["new", "representative_accepted", "provider_assigned", "in_progress", "completed", "cancelled"];
     if (!/^[0-9a-f-]{36}$/i.test(id) || !allowed.includes(status)) return NextResponse.json({ error: "সঠিক বুকিং ও অবস্থা নির্বাচন করুন।" }, { status: 400 });
-    if (repId && !/^[0-9a-f-]{36}$/i.test(repId)) return NextResponse.json({ error: "সঠিক প্রতিনিধি নির্বাচন করুন।" }, { status: 400 });\n    if (providerId && !/^[0-9a-f-]{36}$/i.test(providerId)) return NextResponse.json({ error: "সঠিক সেবাদাতা নির্বাচন করুন।" }, { status: 400 });
+    if (repId && !/^[0-9a-f-]{36}$/i.test(repId)) return NextResponse.json({ error: "সঠিক প্রতিনিধি নির্বাচন করুন।" }, { status: 400 });
+    if (providerId && !/^[0-9a-f-]{36}$/i.test(providerId)) return NextResponse.json({ error: "সঠিক সেবাদাতা নির্বাচন করুন।" }, { status: 400 });
     if (repId) {
-      const reps = await db(`representatives?id=eq.${repId}&is_active=eq.true&select=id`);
+      const reps = await db("representatives?id=eq." + repId + "&is_active=eq.true&select=id");
       if (!reps?.length) return NextResponse.json({ error: "সক্রিয় প্রতিনিধি পাওয়া যায়নি।" }, { status: 400 });
     }
-    const before = await db(`bookings?id=eq.${id}&select=id,status,assigned_rep_id,district_id`);
+    const before = await db("bookings?id=eq." + id + "&select=id,status,assigned_rep_id,district_id");
     if (!before?.length) return NextResponse.json({ error: "বুকিং পাওয়া যায়নি।" }, { status: 404 });
     const old = before[0];
-    const updated = await db(`bookings?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ status, assigned_rep_id: repId, updated_at: new Date().toISOString() }) });
+    if (providerId) {
+      const providers = await db("provider_profiles?id=eq." + providerId + "&verification_status=eq.approved&is_available=eq.true&district_id=eq." + old.district_id + "&select=id");
+      if (!providers?.length) return NextResponse.json({ error: "এই জেলার অনুমোদিত ও চালু সেবাদাতা পাওয়া যায়নি।" }, { status: 400 });
+      if (!["provider_assigned", "in_progress", "completed"].includes(status)) return NextResponse.json({ error: "সেবাদাতা বরাদ্দের জন্য সেবাদাতা নির্ধারিত অবস্থা নির্বাচন করুন।" }, { status: 400 });
+    }
+    const updated = await db("bookings?id=eq." + id, { method: "PATCH", body: JSON.stringify({ status, assigned_rep_id: repId, assigned_provider_id: providerId, updated_at: new Date().toISOString() }) });
     if (!updated?.length) return NextResponse.json({ error: "বুকিং আপডেট হয়নি।" }, { status: 409 });
     if (old.status !== status) {
-      try { await db("booking_status_history", { method: "POST", body: JSON.stringify({ booking_id: id, old_status: old.status, new_status: status, note: "Owner Admin দ্বারা আপডেট", changed_by: user.id }) }); } catch {}
+      await db("booking_status_history", { method: "POST", body: JSON.stringify({ booking_id: id, old_status: old.status, new_status: status, note: "Owner Admin দ্বারা আপডেট", changed_by: user.id }) });
     }
     return NextResponse.json({ booking: updated[0], message: "বুকিং আপডেট হয়েছে।" });
   } catch (error) { return NextResponse.json({ error: error.message }, { status: 503 }); }
