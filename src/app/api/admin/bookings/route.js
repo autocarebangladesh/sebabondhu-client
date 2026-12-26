@@ -15,7 +15,7 @@ export async function GET(req) {
   if (!(await admin(req))) return NextResponse.json({ error: "অ্যাডমিন অনুমতি প্রয়োজন।" }, { status: 403 });
   try {
     const [bookings, representatives, providers] = await Promise.all([
-      db("bookings?select=id,booking_code,customer_name,customer_phone,address,details,preferred_at,status,is_urgent,urgency_note,booking_channel,created_at,updated_at,assigned_rep_id,assigned_provider_id,district_id,districts(district_name),service_types(name_bn)&order=created_at.desc&limit=150"),
+      db("bookings?select=id,booking_code,customer_name,customer_phone,address,details,preferred_at,status,final_amount,estimated_amount,is_urgent,urgency_note,booking_channel,created_at,updated_at,assigned_rep_id,assigned_provider_id,district_id,districts(district_name),service_types(name_bn)&order=created_at.desc&limit=150"),
       db("representatives?select=id,full_name,phone,email,district_ids&is_active=eq.true&order=full_name"),
       db("provider_profiles?select=id,business_name,contact_phone,district_id,districts(district_name)&verification_status=eq.approved&is_available=eq.true&order=business_name")
     ]);
