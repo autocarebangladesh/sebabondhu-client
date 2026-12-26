@@ -3,8 +3,8 @@ import { NextResponse } from "next/server";
 const URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 const TYPES = new Set(["provider_behavior", "work_quality", "price", "delay", "safety", "other"]);
 const normalizePhone = (value) => {
-  const digits = String(value || "").replace(/\\D/g, "");
-  if (/^8801\\d{9}$/.test(digits)) return "0" + digits.slice(2);
+  const digits = String(value || "").replace(/\D/g, "");
+  if (/^8801\d{9}$/.test(digits)) return "0" + digits.slice(2);
   return digits;
 };
 
@@ -35,7 +35,7 @@ export async function POST(request) {
     const phone = normalizePhone(body.contact_phone);
     const type = String(body.complaint_type || "");
     const description = String(body.description || "").trim().slice(0, 2000);
-    if (!/^SB-[A-Z0-9]{6,16}$/.test(bookingCode) || !/^01\\d{9}$/.test(phone) || !TYPES.has(type) || description.length < 10) {
+    if (!/^SB-[A-Z0-9]{6,16}$/.test(bookingCode) || !/^01\d{9}$/.test(phone) || !TYPES.has(type) || description.length < 10) {
       return NextResponse.json({ error: "বুকিং আইডি, সঠিক মোবাইল, অভিযোগের ধরন এবং কমপক্ষে ১০ অক্ষরের বিবরণ দিন।" }, { status: 400 });
     }
     const bookings = await db("bookings?select=id,customer_phone&booking_code=eq." + encodeURIComponent(bookingCode) + "&limit=1");
