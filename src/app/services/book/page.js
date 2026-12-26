@@ -2,8 +2,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createServiceBooking, getServiceCatalog } from "@/lib/service-api";
+import BangladeshLocationFields from "@/components/BangladeshLocationFields";
 
-const initial = { customer_name: "", customer_phone: "", district_id: "", service_type_id: "", address: "", details: "", preferred_at: "", is_urgent: false, urgency_note: "" };
+const initial = { customer_name: "", customer_phone: "", district_id: "", upazila: "", union_name: "", village: "", service_type_id: "", address: "", details: "", preferred_at: "", is_urgent: false, urgency_note: "" };
 export default function ServiceBookingPage() {
   const [form, setForm] = useState(initial);
   const [catalog, setCatalog] = useState({ districts: [], services: [] });
@@ -16,7 +17,7 @@ export default function ServiceBookingPage() {
   async function submit(e) {
     e.preventDefault(); setSaving(true); setError("");
     try {
-      const payload = { ...form, preferred_at: form.preferred_at ? new Date(form.preferred_at).toISOString() : null };
+      const payload = { ...form, address: [form.village, form.union_name, form.upazila, form.address].filter(Boolean).join(", "), preferred_at: form.preferred_at ? new Date(form.preferred_at).toISOString() : null };
       const result = await createServiceBooking(payload);
       setBooking(result.booking_code);
     } catch (e) { setError(e.message); }
@@ -32,9 +33,9 @@ export default function ServiceBookingPage() {
       <form onSubmit={submit} className="mt-7 grid gap-4">
         <label className="form-control"><span className="label-text mb-1">আপনার নাম *</span><input className="input input-bordered" name="customer_name" value={form.customer_name} onChange={change} minLength={2} maxLength={100} required placeholder="নাম লিখুন"/></label>
         <label className="form-control"><span className="label-text mb-1">মোবাইল নম্বর *</span><input className="input input-bordered" name="customer_phone" value={form.customer_phone} onChange={change} type="tel" inputMode="tel" required placeholder="01XXXXXXXXX"/></label>
-        <label className="form-control"><span className="label-text mb-1">জেলা *</span><select className="select select-bordered" name="district_id" value={form.district_id} onChange={change} required><option value="">জেলা নির্বাচন করুন</option>{catalog.districts.map(d=><option key={d.id} value={d.id}>{d.district_name}</option>)}</select></label>
+        <BangladeshLocationFields districts={catalog.districts} value={form} onChange={setForm} required />
         <label className="form-control"><span className="label-text mb-1">কোন সেবা প্রয়োজন? *</span><select className="select select-bordered" name="service_type_id" value={form.service_type_id} onChange={change} required><option value="">সেবা নির্বাচন করুন</option>{catalog.services.map(s=><option key={s.id} value={s.id}>{s.service_categories?.name_bn ? s.service_categories.name_bn+" — " : ""}{s.name_bn}</option>)}</select></label>
-        <label className="form-control"><span className="label-text mb-1">সম্পূর্ণ ঠিকানা *</span><textarea className="textarea textarea-bordered" name="address" value={form.address} onChange={change} minLength={5} maxLength={500} required rows={3} placeholder="গ্রাম/এলাকা, ইউনিয়ন/ওয়ার্ড, উপজেলা"/></label>
+        <label className="form-control"><span className="label-text mb-1">সম্পূর্ণ ঠিকানা *</span><textarea className="textarea textarea-bordered" name="address" value={form.address} onChange={change} minLength={5} maxLength={500} required rows={3} placeholder="বাড়ি নম্বর, রাস্তা, পরিচিত স্থান ইত্যাদি"/></label>
         <label className="form-control"><span className="label-text mb-1">কাজের বিবরণ</span><textarea className="textarea textarea-bordered" name="details" value={form.details} onChange={change} maxLength={2000} rows={3} placeholder="কী সমস্যা বা কী কাজ করাতে চান?"/></label>
         <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-error/30 bg-error/5 p-4"><input type="checkbox" className="checkbox checkbox-error" name="is_urgent" checked={form.is_urgent} onChange={change}/><span><strong className="text-error">জরুরি সেবা প্রয়োজন</strong><small className="block text-base-content/60">যত দ্রুত সম্ভব যোগাযোগের অনুরোধ যাবে।</small></span></label>
         {form.is_urgent && <label className="form-control"><span className="label-text mb-1">জরুরি সমস্যার বিবরণ</span><textarea className="textarea textarea-bordered" name="urgency_note" value={form.urgency_note} onChange={change} maxLength={500} placeholder="কেন জরুরি, সংক্ষেপে লিখুন"/></label>}
