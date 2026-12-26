@@ -48,7 +48,7 @@ export default function CompanyFinancePage() {
     const events = [];
     (data.serviceIncome || []).forEach(x => events.push({ kind: "income", category: "service", amount: Number(x.amount), date: dateKey(x.date), district_id: x.district_id }));
     (data.representativeExpense || []).forEach(x => events.push({ kind: "expense", category: "representative", amount: Number(x.amount), date: dateKey(x.date), district_id: x.district_id }));
-    (data.workforce || []).forEach(x => events.push({ kind: x.income ? "income" : "expense", category: x.payment_type, amount: Number(x.amount), date: String(x.date).slice(0, 10), district_id: x.district_id }));
+    (data.workforce || []).forEach(x => events.push({ kind: x.income ? "income" : "expense", category: x.payment_type, amount: Number(x.amount), date: dateKey(x.date), district_id: x.district_id }));
     (data.entries || []).forEach(x => events.push({ kind: x.entry_type.endsWith("_expense") ? "expense" : "income", category: x.entry_type, amount: Number(x.amount), date: dateKey(x.entry_date), district_id: x.district_id }));
     const now = today();
     const month = now.slice(0, 7);
@@ -134,7 +134,7 @@ export default function CompanyFinancePage() {
         <div className="mt-2 h-3 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-emerald-400" style={{ width: targetProgress + "%" }} /></div>
         <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm"><span>আয় হয়েছে: {money(report.monthlyIncome)}</span><span>{targetProgress.toLocaleString("bn-BD", { maximumFractionDigits: 1 })}%</span><span>বাকি: {money(Math.max(0, monthlyTarget-report.monthlyIncome))}</span></div>
       </div>
-      <div className="mt-3 text-sm text-white/75">৬৪ জেলার তালিকা: {data.districts.length.toLocaleString("bn-BD")}টি · সক্রিয় প্রতিনিধি থাকা জেলা: {report.activeOfficeCount.toLocaleString("bn-BD")}টি</div>
+      <div className="mt-3 text-sm text-white/75">৬৪ জেলার তালিকা: {data.districts.length.toLocaleString("bn-BD")}টি · সক্রিয় প্রতিনিধি থাকা জেলা: {report.activeOfficeCount.toLocaleString("bn-BD")}টি · প্রতি জেলার গড় লক্ষ্য: {money(monthlyTarget / 64)}</div>
       <div className="mt-5 flex flex-wrap gap-2">
         <button onClick={() => setPeriod("today")} className={"btn btn-sm " + (period === "today" ? "btn-primary" : "btn-outline text-white")}>আজ</button>
         <button onClick={() => setPeriod("month")} className={"btn btn-sm " + (period === "month" ? "btn-primary" : "btn-outline text-white")}>এই মাস</button>
