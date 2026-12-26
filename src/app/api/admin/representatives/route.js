@@ -78,6 +78,18 @@ export async function PATCH(req) {
   if (!(await allowed(req))) return NextResponse.json({ error: "অ্যাডমিন অনুমতি প্রয়োজন।" }, { status: 403 });
   try {
     const body = await req.json();
+    if (body.action === "assign_district") {
+      const district_id = String(body.district_id || "");
+      const new_rep_id = body.new_rep_id ? String(body.new_rep_id) : null;
+      if (!/^[0-9a-f-]{36}$/i.test(district_id) || (new_rep_id && !/^[0-9a-f-]{36}$/i.test(new_rep_id))) {
+        return NextResponse.json({ error: "জেলা বা প্রতিনিধির তথ্য সঠিক নয়।" }, { status: 400 });
+      }
+      const result = await db("rpc/admin_reassign_district_representative", {
+        method: "POST",
+        body: JSON.stringify({ p_district_id: district_id, p_new_rep_id: new_rep_id }),
+      });
+      return NextResponse.json({ success: true, result, message: new_rep_id ? "জেলার দায়িত্ব নতুন প্রতিনিধিকে দেওয়া হয়েছে।" : "জেলার দায়িত্ব সরিয়ে অফিসটি খালি রাখা হয়েছে।" });
+    }
     const id = String(body.id || "");
     if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: "সঠিক আইডি দিন।" }, { status: 400 });
     const rows = await db("representatives?id=eq." + id, {
