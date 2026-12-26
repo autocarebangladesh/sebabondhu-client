@@ -34,6 +34,8 @@ export default function Navbar() {
   const admin = session?.user?.email?.toLowerCase() === "sastrading52@gmail.com";
   const links = [
     { href: "/", label: "হোম" },
+    { href: "/services/book", label: "সেবা বুকিং" },
+    { href: "/services/track", label: "বুকিং ট্র্যাক" },
     { href: "/labor-jobs", label: "কাজ খুঁজুন" },
     { href: "/labor-jobs/new", label: "কাজ পোস্ট" },
     { href: "/workers/register", label: "শ্রমিক নিবন্ধন" },
