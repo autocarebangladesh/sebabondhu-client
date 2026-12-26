@@ -71,8 +71,8 @@ export default function LoginPage() {
           <div>
             <label className="label"><span className="label-text">অফিসার Access Code (শুধু প্রতিনিধিদের জন্য)</span></label>
             <input type="text" autoComplete="one-time-code" value={accessCode}
-              onChange={(e) => setAccessCode(e.target.value.toUpperCase().replace(/[^A-F0-9]/g, "").slice(0, 12))}
-              placeholder="Admin-এর দেওয়া ১২ অক্ষরের কোড" maxLength={12}
+              onChange={(e) => setAccessCode(e.target.value.toUpperCase().replace(/[^A-F0-9]/g, "").slice(0, 16))}
+              placeholder="Admin-এর দেওয়া ১৬ অক্ষরের কোড" maxLength={16}
               className="input input-bordered w-full" />
             <p className="mt-1 text-xs opacity-65">গ্রাহকদের এই ঘর পূরণ করতে হবে না।</p>
           </div>
