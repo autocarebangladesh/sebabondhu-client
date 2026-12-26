@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
-import { toNextJsHandler } from "better-auth/next-js";
-
-export const { GET, POST } = toNextJsHandler(auth);
+import { NextResponse } from "next/server";
+const retired=()=>NextResponse.json({error:"Legacy authentication endpoint retired. Use Supabase Auth."},{status:410});
+export const GET=retired;
+export const POST=retired;
