@@ -70,7 +70,7 @@ export default function LoginPage() {
           </div>
           <div>
             <label className="label"><span className="label-text">অফিসার Access Code (শুধু প্রতিনিধিদের জন্য)</span></label>
-            <input type="text" autoComplete="one-time-code" value={accessCode}
+            <input type="text" autoComplete="off" value={accessCode}
               onChange={(e) => setAccessCode(e.target.value.toUpperCase().replace(/[^A-F0-9]/g, "").slice(0, 16))}
               placeholder="Admin-এর দেওয়া ১৬ অক্ষরের কোড" maxLength={16}
               className="input input-bordered w-full" />
