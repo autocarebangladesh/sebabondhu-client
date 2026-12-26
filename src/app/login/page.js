@@ -9,18 +9,18 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [accessCode, setAccessCode] = useState("");
+  const [hasAuthenticated, setHasAuthenticated] = useState(false);
   const router = useRouter();
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    const { error } = await authClient.signIn.email({
-      email,
-      password,
-    });
-
-    if (error) {
-      toast.error(error.message || "Invalid email or password");
-      return;
+    if (!hasAuthenticated) {
+      const { error } = await authClient.signIn.email({ email, password });
+      if (error) {
+        toast.error(error.message || "Invalid email or password");
+        return;
+      }
+      setHasAuthenticated(true);
     }
     const token = localStorage.getItem("access-token");
     try {
@@ -77,7 +77,7 @@ export default function LoginPage() {
             <p className="mt-1 text-xs opacity-65">গ্রাহকদের এই ঘর পূরণ করতে হবে না।</p>
           </div>
           <button type="submit" className="btn btn-primary w-full rounded-full">
-            Login
+            {hasAuthenticated ? "Access Code যাচাই করুন" : "Login"}
           </button>
         </form>
 
