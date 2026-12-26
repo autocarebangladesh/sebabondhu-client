@@ -13,7 +13,13 @@ const labels = {
   other_income: "অন্যান্য আয়",
   other_expense: "অন্যান্য ব্যয়",
 };
-const dateKey = value => {\n  const raw = String(value || "");\n  if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(raw)) return raw;\n  const parsed = new Date(raw);\n  return Number.isNaN(parsed.getTime()) ? "" : new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(parsed);\n};\nconst today = () => {
+const dateKey = value => {
+  const raw = String(value || "");
+  if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(raw)) return raw;
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime()) ? "" : new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(parsed);
+};
+const today = () => {
   const now = new Date();
   return new Date(now.getTime() + 6 * 60 * 60 * 1000).toISOString().slice(0, 10);
 };
@@ -41,7 +47,7 @@ export default function CompanyFinancePage() {
   const report = useMemo(() => {
     const events = [];
     (data.serviceIncome || []).forEach(x => events.push({ kind: "income", category: "service", amount: Number(x.amount), date: dateKey(x.date), district_id: x.district_id }));
-    (data.representativeExpense || []).forEach(x => events.push({ kind: "expense", category: "representative", amount: Number(x.amount), date: String(x.date).slice(0, 10), district_id: x.district_id }));
+    (data.representativeExpense || []).forEach(x => events.push({ kind: "expense", category: "representative", amount: Number(x.amount), date: dateKey(x.date), district_id: x.district_id }));
     (data.workforce || []).forEach(x => events.push({ kind: x.income ? "income" : "expense", category: x.payment_type, amount: Number(x.amount), date: String(x.date).slice(0, 10), district_id: x.district_id }));
     (data.entries || []).forEach(x => events.push({ kind: x.entry_type.endsWith("_expense") ? "expense" : "income", category: x.entry_type, amount: Number(x.amount), date: dateKey(x.entry_date), district_id: x.district_id }));
     const now = today();
@@ -67,7 +73,12 @@ export default function CompanyFinancePage() {
       return [...map.values()].sort((a, b) => b.key.localeCompare(a.key));
     };
     const timeRows = group(x => period === "today" ? x.date : period === "month" ? x.date : x.date.slice(0, 7));
-    const districtRows = group(x => x.district_id || "unassigned").map(row => ({ ...row, name: data.districts.find(d => d.id === row.key)?.district_name || "জেলা নির্ধারিত নয়" })).sort((a,b) => b.income-b.expense-(a.income-a.expense));
+    const groupedDistricts = new Map(group(x => x.district_id || "unassigned").map(row => [row.key, row]));
+    const districtRows = data.districts.map(d => {
+      const row = groupedDistricts.get(d.id) || { key: d.id, income: 0, expense: 0 };
+      const hasActiveRep = (data.representatives || []).some(rep => rep.is_active && (rep.district_ids || []).includes(d.id));
+      return { ...row, name: d.district_name, hasActiveRep };
+    }).sort((a,b) => (b.income-b.expense)-(a.income-a.expense));
     return {
       service: sum("income", "service"),
       shop: sum("income", "shop_ad_income"),
@@ -80,7 +91,7 @@ export default function CompanyFinancePage() {
       laborCosts: workforceCosts,
       otherExpense: sum("expense", "other_expense"),
       totalIncome, totalExpense, net: totalIncome - totalExpense,
-      timeRows, districtRows,
+      timeRows, districtRows, activeOfficeCount: districtRows.filter(x => x.hasActiveRep).length,
     };
   }, [data, period, districtId]);
 
@@ -98,7 +109,7 @@ export default function CompanyFinancePage() {
   if (isPending) return <main className="p-8">অ্যাকাউন্ট যাচাই হচ্ছে...</main>;
   if (session?.user?.email?.toLowerCase() !== ADMIN) return <main className="mx-auto max-w-xl p-8"><h1 className="text-2xl font-bold">Owner Admin লগইন প্রয়োজন</h1><Link className="btn btn-primary mt-4" href="/login">লগইন</Link></main>;
 
-  const cards = [
+  const monthlyTarget = 2000000;\n  const targetProgress = Math.min(100, (report.totalIncome / monthlyTarget) * 100);\n  const cards = [
     ["সার্ভিস কমিশন", report.service],
     ["দোকানের বিজ্ঞাপন আয়", report.shop],
     ["স্পন্সর আয়", report.sponsor],
@@ -114,7 +125,13 @@ export default function CompanyFinancePage() {
     <header className="mt-4 rounded-3xl bg-gradient-to-r from-slate-950 to-indigo-800 p-6 text-white sm:p-8">
       <p className="text-sm font-semibold text-indigo-200">SEBABONDHU • OWNER ADMIN</p>
       <h1 className="mt-2 text-3xl font-extrabold">কোম্পানির আয় ও লাভ</h1>
-      <p className="mt-2 text-sm text-white/75">সার্ভিস, দোকান, স্পন্সর, পরিবহন, নিজস্ব শ্রমিক সার্ভিস এবং প্রতিনিধিদের কমিশনের একীভূত হিসাব।</p>
+      <p className="mt-2 text-sm text-white/75">সেবাবন্ধুর মাসিক আয়ের লক্ষ্য ২০ লাখ টাকা। ৬৪ জেলার আয় ও প্রতিনিধি কার্যক্রম এক জায়গায় দেখুন।</p>
+      <div className="mt-5 rounded-2xl bg-white/10 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm text-white/80">এই মাসের আয়ের লক্ষ্য</span><strong className="text-xl">{money(monthlyTarget)}</strong></div>
+        <div className="mt-2 h-3 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-emerald-400" style={{ width: targetProgress + "%" }} /></div>
+        <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm"><span>আয় হয়েছে: {money(report.totalIncome)}</span><span>{targetProgress.toLocaleString("bn-BD", { maximumFractionDigits: 1 })}%</span><span>বাকি: {money(Math.max(0, monthlyTarget-report.totalIncome))}</span></div>
+      </div>
+      <div className="mt-3 text-sm text-white/75">৬৪ জেলার তালিকা: {data.districts.length.toLocaleString("bn-BD")}টি · সক্রিয় প্রতিনিধি থাকা জেলা: {report.activeOfficeCount.toLocaleString("bn-BD")}টি</div>
       <div className="mt-5 flex flex-wrap gap-2">
         <button onClick={() => setPeriod("today")} className={"btn btn-sm " + (period === "today" ? "btn-primary" : "btn-outline text-white")}>আজ</button>
         <button onClick={() => setPeriod("month")} className={"btn btn-sm " + (period === "month" ? "btn-primary" : "btn-outline text-white")}>এই মাস</button>
@@ -149,8 +166,8 @@ export default function CompanyFinancePage() {
           {!report.timeRows.length ? <p className="py-6 text-sm text-base-content/60">এই সময়ের কোনো আয়-ব্যয়ের রেকর্ড নেই।</p> : <div className="mt-3 overflow-x-auto"><table className="table table-sm"><thead><tr><th>তারিখ / মাস</th><th>আয়</th><th>ব্যয়</th><th>লাভ</th></tr></thead><tbody>{report.timeRows.map(row => <tr key={row.key}><td>{row.key}</td><td>{money(row.income)}</td><td>{money(row.expense)}</td><td className={row.income-row.expense >= 0 ? "text-success" : "text-error"}>{money(row.income-row.expense)}</td></tr>)}</tbody></table></div>}
         </div>
         <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
-          <h2 className="text-lg font-bold">জেলা অনুযায়ী আয়-ব্যয়</h2>
-          {!report.districtRows.length ? <p className="py-6 text-sm text-base-content/60">জেলাভিত্তিক কোনো রেকর্ড নেই।</p> : <div className="mt-3 max-h-96 overflow-auto"><table className="table table-sm"><thead><tr><th>জেলা</th><th>আয়</th><th>ব্যয়</th><th>লাভ</th></tr></thead><tbody>{report.districtRows.map(row => <tr key={row.key}><td>{row.name}</td><td>{money(row.income)}</td><td>{money(row.expense)}</td><td>{money(row.income-row.expense)}</td></tr>)}</tbody></table></div>}
+          <h2 className="text-lg font-bold">৬৪ জেলা অফিস ও আয়-ব্যয়</h2><p className="mt-1 text-xs text-base-content/60">এটি ৬৪ জেলার প্রশাসনিক তালিকা; সক্রিয় প্রতিনিধি না থাকলে নিয়োগ বাকি দেখাবে।</p>
+          {!report.districtRows.length ? <p className="py-6 text-sm text-base-content/60">জেলাভিত্তিক কোনো রেকর্ড নেই।</p> : <div className="mt-3 max-h-[32rem] overflow-auto"><table className="table table-sm"><thead><tr><th>জেলা / অফিস</th><th>প্রতিনিধি</th><th>আয়</th><th>ব্যয়</th><th>লাভ</th></tr></thead><tbody>{report.districtRows.map(row => <tr key={row.key}><td>{row.name}</td><td><span className={"badge " + (row.hasActiveRep ? "badge-success" : "badge-ghost")}>{row.hasActiveRep ? "সক্রিয়" : "নিয়োগ বাকি"}</span></td><td>{money(row.income)}</td><td>{money(row.expense)}</td><td>{money(row.income-row.expense)}</td></tr>)}</tbody></table></div>}
         </div>
       </section>
       <p className="mt-4 text-xs text-base-content/55">হিসাবে বর্তমানে শুধু বাস্তবে পরিশোধিত সার্ভিস কমিশন ও প্রতিনিধি কমিশন ধরা হয়। শ্রমিক সার্ভিসে গ্রাহকের আদায় আয় এবং কর্মীদের মজুরি, যাতায়াত, অন্যান্য খরচ ব্যয় হিসেবে দেখানো হয়। বিজ্ঞাপন/স্পন্সর/পরিবহন আয় Admin নিজে রেকর্ড করবেন।</p>
