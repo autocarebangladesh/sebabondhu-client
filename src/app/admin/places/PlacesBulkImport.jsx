@@ -6,7 +6,8 @@ function parseCSV(source){
  if(quoted)throw Error("CSV-তে quotation mark জোড়া নেই; ফাইলটি ঠিক করুন।");row.push(field.trim());if(row.some(Boolean))rows.push(row);
  if(rows.length<2)throw Error("CSV-তে header ও অন্তত একটি তথ্যের সারি থাকতে হবে।");
  const headers=rows[0].map(x=>x.replace(/^\uFEFF/,"").trim());
- if(new Set(headers).size!==headers.length)throw Error("CSV header-এ একই নামের কলাম একাধিকবার আছে।");\n const required=["name","category","district_id"];
+ if(new Set(headers).size!==headers.length)throw Error("CSV header-এ একই নামের কলাম একাধিকবার আছে।");
+ const required=["name","category","district_id"];
  for(const key of required)if(!headers.includes(key))throw Error("CSV header-এ "+key+" কলাম আবশ্যক।");
  return rows.slice(1).filter(r=>r.some(Boolean)).map((r,i)=>Object.fromEntries(headers.map((h,j)=>[h,r[j]||""])));
 }
