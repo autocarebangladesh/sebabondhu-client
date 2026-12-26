@@ -1,5 +1,14 @@
-import { createAuthClient } from "better-auth/react";
-
-export const authClient = createAuthClient({
-  baseURL: typeof window !== "undefined" ? window.location.origin : "https://sebabondhu-client-bgr7.vercel.app",
-});
+"use client";
+import { useEffect,useState } from "react";
+const URL="https://udirqzemmlqivsgsvlsf.supabase.co",KEY="sb_publishable_u-AiA_-TCqzVYX9-9HbvTA_IfGSBcYq",STORE="sebabondhu-auth";
+const read=()=>{try{return JSON.parse(localStorage.getItem(STORE)||"null")}catch{return null}};
+const save=s=>{localStorage.setItem(STORE,JSON.stringify(s));if(s?.access_token)localStorage.setItem("access-token",s.access_token)};
+async function call(path,opt={}){const r=await fetch(URL+path,{...opt,headers:{apikey:KEY,"Content-Type":"application/json",...(opt.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.msg||d.message||d.error_description||d.error||"অনুরোধ ব্যর্থ হয়েছে");return d}
+async function current(){let s=read();if(!s?.access_token)return null;if(s.expires_at&&s.expires_at*1000<Date.now()+30000&&s.refresh_token){try{const n=await call("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:s.refresh_token})});s={...n,expires_at:Math.floor(Date.now()/1000)+(n.expires_in||3600)};save(s)}catch{localStorage.removeItem(STORE);localStorage.removeItem("access-token");return null}}try{const u=await call("/auth/v1/user",{headers:{Authorization:"Bearer "+s.access_token}});return{access_token:s.access_token,user:{id:u.id,email:u.email,name:u.user_metadata?.full_name||u.email,image:u.user_metadata?.avatar_url||""}}}catch{localStorage.removeItem(STORE);localStorage.removeItem("access-token");return null}}
+export const authClient={
+ useSession(){const [data,setData]=useState(null),[isPending,setPending]=useState(true);useEffect(()=>{let live=true;current().then(s=>{if(live){setData(s);setPending(false)}});return()=>{live=false}},[]);return{data,isPending}},
+ signIn:{email:async({email,password})=>{try{const s=await call("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});save({...s,expires_at:Math.floor(Date.now()/1000)+(s.expires_in||3600)});return{data:s,error:null}}catch(error){return{data:null,error}}}},
+ signUp:{email:async({email,password,name,image})=>{try{const s=await call("/auth/v1/signup",{method:"POST",body:JSON.stringify({email,password,data:{full_name:name,avatar_url:image||""}})});if(s.access_token)save({...s,expires_at:Math.floor(Date.now()/1000)+(s.expires_in||3600)});return{data:s,error:null}}catch(error){return{data:null,error}}}},
+ signOut:async()=>{const s=read();if(s?.access_token)try{await call("/auth/v1/logout",{method:"POST",headers:{Authorization:"Bearer "+s.access_token}})}catch{}localStorage.removeItem(STORE);localStorage.removeItem("access-token")},
+ updateUser:async({name,image})=>{try{const s=read();if(!s?.access_token)throw Error("আবার Login করুন");await call("/auth/v1/user",{method:"PUT",headers:{Authorization:"Bearer "+s.access_token},body:JSON.stringify({data:{full_name:name,avatar_url:image}})});return{error:null}}catch(error){return{error}}}
+};
