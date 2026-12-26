@@ -3,19 +3,19 @@ const URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 async function db(path, options = {}) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error("সার্ভার সেটআপ অসম্পূর্ণ।");
-  const r = await fetch(`${URL}/rest/v1/${path}`, { ...options, cache: "no-store", headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=representation", ...(options.headers || {}) } });
+  const r = await fetch(\`${URL}/rest/v1/\${path}\`, { ...options, cache: "no-store", headers: { apikey: key, Authorization: \`Bearer \${key}\`, "Content-Type": "application/json", Prefer: "return=representation", ...(options.headers || {}) } });
   const d = await r.json().catch(() => null);
   if (!r.ok) throw new Error(d?.message || "ডেটাবেজ অনুরোধ ব্যর্থ হয়েছে।");
   return d;
 }
-const phone = value => String(value || "").replace(/\\D/g, "").replace(/^880/, "0");
+const phone = value => String(value || "").replace(/\D/g, "").replace(/^880/, "0");
 export async function POST(req) {
   try {
     const b = await req.json();
     const code = String(b.booking_code || "").trim().toUpperCase();
     const mobile = phone(b.phone);
-    if (!code || !/^01\\d{9}$/.test(mobile)) return NextResponse.json({ error: "বুকিং কোড ও সঠিক মোবাইল নম্বর দিন।" }, { status: 400 });
-    const rows = await db(`bookings?booking_code=eq.${encodeURIComponent(code)}&customer_phone=eq.${encodeURIComponent(mobile)}&select=id,status,customer_confirmed_completion&limit=1`);
+    if (!code || !/^01\d{9}$/.test(mobile)) return NextResponse.json({ error: "বুকিং কোড ও সঠিক মোবাইল নম্বর দিন।" }, { status: 400 });
+    const rows = await db(\`bookings?booking_code=eq.\${encodeURIComponent(code)}&customer_phone=eq.\${encodeURIComponent(mobile)}&select=id,status,customer_confirmed_completion&limit=1\`);
     if (!rows?.length) return NextResponse.json({ error: "বুকিং কোড ও মোবাইল নম্বর মেলেনি।" }, { status: 404 });
     const booking = rows[0];
     if (b.type === "review") {
