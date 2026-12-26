@@ -17,7 +17,7 @@ async function db(path, options = {}) {
   if (!response.ok) throw new Error(data?.message || "অনুরোধ জমা হয়নি।");
   return data;
 }
-export async function POST(req) {
+export async function GET() {\n  try {\n    const districts = await db("districts?select=id,district_name&is_active=eq.true&order=district_name");\n    return NextResponse.json({ districts });\n  } catch (error) { return NextResponse.json({ error: error.message }, { status: 503 }); }\n}\n\nexport async function POST(req) {
   try {
     const body = await req.json();
     if (String(body.website || "").trim()) return NextResponse.json({ message: "অনুরোধ গ্রহণ করা হয়েছে।" });
