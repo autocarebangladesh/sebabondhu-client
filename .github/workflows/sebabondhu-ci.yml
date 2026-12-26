@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Run PWA service worker tests
+        run: npm test
       - name: Run ESLint
         run: npm run lint
       - name: Build Next.js application
