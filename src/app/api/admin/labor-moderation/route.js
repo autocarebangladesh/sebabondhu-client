@@ -39,7 +39,7 @@ export async function GET(request) {
 }
 
 export async function PATCH(request) {
-  if (!(await requireAdmin())) return NextResponse.json({ error: "অ্যাডমিন অনুমতি প্রয়োজন।" }, { status: 403 });
+  if (!(await requireAdmin(request))) return NextResponse.json({ error: "অ্যাডমিন অনুমতি প্রয়োজন।" }, { status: 403 });
   try {
     const body = await request.json();
     const id = String(body.id || "");
