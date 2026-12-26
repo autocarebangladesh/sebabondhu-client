@@ -15,7 +15,8 @@ const sections = [
   { href: "/admin/commissions", title: "সেবাদাতা কমিশন", description: "সেবাদাতার বকেয়া কমিশন ও পরিশোধ দেখুন।", icon: "💰" },
   { href: "/admin/company-finance", title: "কোম্পানির আয় ও লাভ", description: "দৈনিক, মাসিক ও ৬৪ জেলা অনুযায়ী আয়, ব্যয় ও নিট লাভ দেখুন।", icon: "📊" },
   { href: "/admin/representative-commissions", title: "প্রতিনিধি কমিশন", description: "প্রতিনিধির কমিশনের হার নির্ধারণ ও পেমেন্ট যাচাই করুন।", icon: "🧾" },
-  { href: "/admin/promotion-posts", title: "কোম্পানির প্রচার পোস্ট", description: "কোম্পানির পোস্ট তৈরি করে ৬৪ জেলার অফিসারদের কাছে প্রকাশ করুন এবং শেয়ার রিপোর্ট দেখুন।", icon: "📢" },\n  { href: "/admin/emergency", title: "জরুরি সহায়তা তথ্য", description: "৬৪ জেলার হাসপাতাল, থানা, অ্যাম্বুলেন্স, রক্তদাতা ও ফার্মেসির তথ্য যোগ ও যাচাই করুন।", icon: "🚑" },
+  { href: "/admin/promotion-posts", title: "কোম্পানির প্রচার পোস্ট", description: "কোম্পানির পোস্ট তৈরি করে ৬৪ জেলার অফিসারদের কাছে প্রকাশ করুন এবং শেয়ার রিপোর্ট দেখুন।", icon: "📢" },
+  { href: "/admin/emergency", title: "জরুরি সহায়তা তথ্য", description: "৬৪ জেলার হাসপাতাল, থানা, অ্যাম্বুলেন্স, রক্তদাতা ও ফার্মেসির তথ্য যোগ ও যাচাই করুন।", icon: "🚑" },
 ];
 
 export default function AdminHomePage() {
