@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PWARegister from "@/components/PWARegister";
+import MobileAppNav from "@/components/MobileAppNav";
 import { Toaster } from "react-hot-toast";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"] });
@@ -24,8 +25,9 @@ export default function RootLayout({ children }) {
       <body className={`${jakarta.className} min-h-screen flex flex-col bg-base-100 text-base-content`}>
         <Toaster position="top-right" />
         <Navbar />
-        <div className="fixed bottom-4 right-4 z-[60]"><PWARegister /></div>
-        <main className="flex-grow">{children}</main>
+        <div className="fixed bottom-[5.25rem] right-3 z-[60] lg:bottom-4"><PWARegister /></div>
+        <main className="flex-grow pb-20 lg:pb-0">{children}</main>
+        <MobileAppNav />
         <Footer />
       </body>
     </html>
