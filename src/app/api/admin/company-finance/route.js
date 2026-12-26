@@ -24,7 +24,7 @@ export async function GET(req) {
     const [serviceLedger, bookings, repLedger, reps, workPayments, workOrders, entries, districts] = await Promise.all([
       db("commission_ledger?select=id,booking_id,commission_amount,payment_status,settled_at,created_at&order=created_at.desc&limit=5000"),
       db("bookings?select=id,district_id,customer_confirmed_completion,final_amount&limit=5000"),
-      db("representative_commission_ledger?select=id,representative_id,commission_amount,payment_status,settled_at,created_at&order=created_at.desc&limit=5000"),
+      db("representative_commission_ledger?select=id,representative_id,reference_type,reference_id,commission_amount,payment_status,settled_at,created_at&order=created_at.desc&limit=5000"),
       db("representatives?select=id,district_ids,full_name,is_active&limit=2000"),
       db("company_work_payments?select=id,work_order_id,payment_type,amount,paid_at,created_at&order=created_at.desc&limit=5000"),
       db("company_work_orders?select=id,district_id,status,completed_at&limit=5000"),
@@ -40,7 +40,7 @@ export async function GET(req) {
     });
     const representativeExpense = repLedger.filter(x => x.payment_status === "paid" && x.settled_at).map(x => {
       const rep = repMap.get(x.representative_id);
-      return { id: x.id, amount: Number(x.commission_amount || 0), date: x.settled_at, district_id: rep?.district_ids?.[0] || null, source: "প্রতিনিধি কমিশন" };
+      return { id: x.id, amount: Number(x.commission_amount || 0), date: x.settled_at, district_id: bookingMap.get(x.reference_id)?.district_id || (rep?.district_ids?.length === 1 ? rep.district_ids[0] : null), source: "প্রতিনিধি কমিশন" };
     });
     const workforce = workPayments.map(x => {
       const order = workMap.get(x.work_order_id);
