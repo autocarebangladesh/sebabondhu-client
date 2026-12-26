@@ -66,7 +66,7 @@ export async function POST(req) {
     const entry_date = String(body.entry_date || "");
     const district_id = body.district_id ? String(body.district_id) : null;
     const reference_note = String(body.reference_note || "").trim().slice(0, 500);
-    if (!allowedTypes.includes(entry_type) || !Number.isFinite(amount) || amount <= 0 || amount > 1000000000 || !/^\\d{4}-\\d{2}-\\d{2}$/.test(entry_date)) {
+    if (!allowedTypes.includes(entry_type) || !Number.isFinite(amount) || amount <= 0 || amount > 1000000000 || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(entry_date)) {
       return NextResponse.json({ error: "আয়ের ধরন, টাকার পরিমাণ ও তারিখ সঠিকভাবে দিন।" }, { status: 400 });
     }
     if (district_id && !/^[0-9a-f-]{36}$/i.test(district_id)) return NextResponse.json({ error: "জেলা নির্বাচন সঠিক নয়।" }, { status: 400 });
