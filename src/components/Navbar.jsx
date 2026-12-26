@@ -35,6 +35,7 @@ export default function Navbar() {
   const links = [
     { href: "/", label: "হোম" },
     { href: "/services/book", label: "সেবা বুকিং" },
+    { href: "/company-workers/request", label: "নিজস্ব কর্মী সার্ভিস" },
     { href: "/services/track", label: "বুকিং ট্র্যাক" },
     { href: "/services/feedback", label: "রেটিং / অভিযোগ" },
     { href: "/labor-jobs", label: "কাজ খুঁজুন" },
