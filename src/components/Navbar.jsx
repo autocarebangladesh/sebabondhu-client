@@ -36,6 +36,7 @@ export default function Navbar() {
     { href: "/", label: "হোম" },
     { href: "/services/book", label: "সেবা বুকিং" },
     { href: "/services/track", label: "বুকিং ট্র্যাক" },
+    { href: "/services/feedback", label: "রেটিং / অভিযোগ" },
     { href: "/labor-jobs", label: "কাজ খুঁজুন" },
     { href: "/labor-jobs/new", label: "কাজ পোস্ট" },
     { href: "/workers/register", label: "শ্রমিক নিবন্ধন" },
@@ -57,6 +58,7 @@ export default function Navbar() {
             {links.map(link=><li key={link.href}><Link href={link.href}>{link.label}</Link></li>)}
             {admin && <li><Link href="/admin/bookings">সেবা বুকিং Admin</Link></li>}
             {admin && <li><Link href="/admin/providers">সেবাদাতা অনুমোদন</Link></li>}
+            {admin && <li><Link href="/admin/complaints">অভিযোগ ব্যবস্থাপনা</Link></li>}
             {session?.user && <li><Link href="/providers/dashboard">সেবাদাতা Dashboard</Link></li>}
             {admin && <li><Link href="/admin/labor">শ্রমিক Admin</Link></li>}
             {admin && <li><Link href="/admin/representatives">প্রতিনিধি নিয়ন্ত্রণ</Link></li>}
@@ -69,7 +71,7 @@ export default function Navbar() {
           <button onClick={()=>setMobileOpen(v=>!v)} aria-label="মেনু খুলুন" className="btn btn-ghost btn-square btn-sm lg:hidden">{mobileOpen?<X size={22}/>:<Menu size={22}/>}</button>
         </div>
       </div>
-      {mobileOpen && <nav className="mx-auto max-w-7xl border-t border-base-300 pb-3 pt-2 lg:hidden"><ul className="menu w-full gap-1 font-semibold">{links.map(link=><li key={link.href}><Link onClick={()=>setMobileOpen(false)} href={link.href}>{link.label}</Link></li>)}{admin&&<li><Link href="/admin/bookings">সেবা বুকিং Admin</Link></li>}{admin&&<li><Link href="/admin/providers">সেবাদাতা অনুমোদন</Link></li>}{session?.user&&<li><Link href="/providers/dashboard">সেবাদাতা Dashboard</Link></li>}{admin&&<li><Link href="/admin/labor">শ্রমিক Admin</Link></li>}{admin&&<li><Link href="/admin/representatives">প্রতিনিধি নিয়ন্ত্রণ</Link></li>}{session?.user&&<li><Link href="/representative">প্রতিনিধি ড্যাশবোর্ড</Link></li>}{session?.user&&<li><button onClick={handleLogout}>লগআউট</button></li>}</ul></nav>}
+      {mobileOpen && <nav className="mx-auto max-w-7xl border-t border-base-300 pb-3 pt-2 lg:hidden"><ul className="menu w-full gap-1 font-semibold">{links.map(link=><li key={link.href}><Link onClick={()=>setMobileOpen(false)} href={link.href}>{link.label}</Link></li>)}{admin&&<li><Link href="/admin/bookings">সেবা বুকিং Admin</Link></li>}{admin&&<li><Link href="/admin/providers">সেবাদাতা অনুমোদন</Link></li>}{admin&&<li><Link href="/admin/complaints">অভিযোগ ব্যবস্থাপনা</Link></li>}{session?.user&&<li><Link href="/providers/dashboard">সেবাদাতা Dashboard</Link></li>}{admin&&<li><Link href="/admin/labor">শ্রমিক Admin</Link></li>}{admin&&<li><Link href="/admin/representatives">প্রতিনিধি নিয়ন্ত্রণ</Link></li>}{session?.user&&<li><Link href="/representative">প্রতিনিধি ড্যাশবোর্ড</Link></li>}{session?.user&&<li><button onClick={handleLogout}>লগআউট</button></li>}</ul></nav>}
     </header>
   );
 }
