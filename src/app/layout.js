@@ -13,7 +13,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="bn" data-theme="forest">
+    <html lang="bn" data-theme="emerald">
       <body className={`${jakarta.className} min-h-screen flex flex-col bg-base-100 text-base-content`}>
         <Toaster position="top-right" />
         <Navbar />
