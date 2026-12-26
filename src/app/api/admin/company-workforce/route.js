@@ -192,6 +192,11 @@ export async function PATCH(req) {
       if (!Number.isFinite(amount) || amount <= 0 || !["customer_collection","travel","other_cost","refund"].includes(body.payment_type)) return NextResponse.json({ error: "পেমেন্টের তথ্য সঠিক নয়।" }, { status: 400 });
       const order = (await db("company_work_orders?id=eq." + id + "&select=id,customer_quote,payment_status"))?.[0];
       if (!order) return NextResponse.json({ error: "অর্ডার পাওয়া যায়নি।" }, { status: 404 });
+      if (body.payment_type === "customer_collection") {
+        const prior = await db("company_work_payments?work_order_id=eq." + id + "&payment_type=eq.customer_collection&select=amount");
+        const collectedBefore = prior.reduce((sum, item) => sum + Number(item.amount), 0);
+        if (collectedBefore + amount > Number(order.customer_quote || 0)) return NextResponse.json({ error: "গ্রাহকের নির্ধারিত মোট চার্জের বেশি আদায় করা যাবে না।" }, { status: 400 });
+      }
       const rows = await db("company_work_payments", { method: "POST", body: JSON.stringify({
         work_order_id: id, payment_type: body.payment_type, amount, payment_method: body.payment_method || null,
         reference_note: String(body.reference_note || "").trim() || null, recorded_by: user.id
