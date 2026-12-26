@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { getAuthorizedRepresentative } from "@/lib/representative-auth";
 const URL="https://udirqzemmlqivsgsvlsf.supabase.co";
 async function db(path,options={}) { const key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!key)throw new Error("সার্ভার সেটআপ অসম্পূর্ণ।");const r=await fetch(URL+"/rest/v1/"+path,{...options,cache:"no-store",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=representation",...(options.headers||{})}});const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.message||"ডেটাবেজ অনুরোধ ব্যর্থ হয়েছে।");return d; }
-async function rep(req) { const u=await getAuthenticatedUser(req),email=u?.email?.toLowerCase();if(!email)return null;const rows=await db("representatives?email=eq."+encodeURIComponent(email)+"&is_active=eq.true&select=id,full_name,district_ids&limit=1");return rows?.[0]||null; }
+async function rep(req) { return getAuthorizedRepresentative(req); }
 export async function GET(req) {
   try { const r=await rep(req);if(!r)return NextResponse.json({error:"অনুমোদিত প্রতিনিধি লগইন প্রয়োজন।"},{status:403});
     const ids=Array.isArray(r.district_ids)?r.district_ids:[];
