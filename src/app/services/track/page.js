@@ -27,7 +27,7 @@ export default function TrackServicePage() {
         {error && <p className="text-sm text-error">{error}</p>}
         <button className="btn btn-primary" disabled={loading}>{loading ? "খোঁজা হচ্ছে..." : "বুকিং খুঁজুন"}</button>
       </form>
-      {booking && <div className="mt-6 rounded-2xl bg-base-200 p-5"><span className="badge badge-primary">{statusLabels[booking.status] || booking.status}</span><h2 className="mt-3 text-xl font-bold">{booking.service}</h2><p className="mt-2 text-sm">বুকিং আইডি: {booking.booking_code}</p><p className="text-sm">জেলা: {booking.district}</p><p className="text-sm">সর্বশেষ আপডেট: {new Date(booking.updated_at).toLocaleString("bn-BD")}</p></div>}
+      {booking && <div className="mt-6 rounded-2xl bg-base-200 p-5"><span className="badge badge-primary">{statusLabels[booking.status] || booking.status}</span><h2 className="mt-3 text-xl font-bold">{booking.service}</h2><p className="mt-2 text-sm">বুকিং আইডি: {booking.booking_code}</p><p className="text-sm">জেলা: {booking.district}</p><p className="text-sm">সর্বশেষ আপডেট: {new Date(booking.updated_at).toLocaleString("bn-BD")}</p>{booking.status === "completed" && <Link href="/services/confirm-completion" className="btn btn-success btn-sm mt-4">কাজ সম্পন্ন নিশ্চিত করুন</Link>}</div>}
     </section>
   </div></main>;
 }
