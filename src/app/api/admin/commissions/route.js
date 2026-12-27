@@ -5,7 +5,7 @@ const ADMIN = "sastrading52@gmail.com";
 const URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 async function allowed(req) { const user = await getAuthenticatedUser(req); return user?.email?.toLowerCase() === ADMIN; }
 async function db(path, options = {}) {
-  const key = (process.env.SUPABASE_SECRET_KEY || (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY));
+  const key = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!key) throw new Error("সার্ভার সেটআপ অসম্পূর্ণ।");
   const response = await fetch(URL + "/rest/v1/" + path, {
     ...options, cache: "no-store",
