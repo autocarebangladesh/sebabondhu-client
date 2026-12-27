@@ -11,7 +11,7 @@ test("representatives can only claim jobs after Owner Admin publishes them", () 
 
   // New submissions stay pending until the admin explicitly publishes them.
   assert.match(representative, /assigned_rep_id:rep\.id,status:"new"/);
-  assert.match(admin, /status === "reviewing"/);
+  assert.match(admin, /\["reviewing",\s*"cancelled"\]\.includes\(status\)/);
 
   // The representative queue and its atomic claim filter must use the same published state.
   assert.match(representative, /status\.eq\.reviewing/);
