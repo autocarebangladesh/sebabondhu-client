@@ -35,7 +35,7 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ error: "সব তথ্য সঠিকভাবে পূরণ করুন।" }), { status: 400, headers: { ...cors, "Content-Type": "application/json" } });
     }
     const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-    const normalizedPhone = phone.replace(/\\D/g, "");
+    const normalizedPhone = phone.replace(/\D/g, "");
     if (!(await allowRequest(db, req, "create-booking:ip", "", 30, 3600)) ||
         !(await allowRequest(db, req, "create-booking:phone", normalizedPhone, 3, 86400))) {
       return new Response(JSON.stringify({ error: "আজ অনেকবার বুকিং অনুরোধ করা হয়েছে। পরে চেষ্টা করুন।" }), { status: 429, headers: { ...cors, "Content-Type": "application/json", "Retry-After": "3600" } });
