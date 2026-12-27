@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { consumePublicRateLimit } from "@/lib/public-rate-limit";
 const SUPABASE_URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 const KEY = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+// Secret keys are sent only as apikey; legacy service-role JWTs retain Bearer authorization.
 async function db(path, options={}) {
   if (!KEY) throw new Error("সার্ভার সেটআপ অসম্পূর্ণ।");
   const r = await fetch(SUPABASE_URL + "/rest/v1/" + path, { ...options, cache:"no-store", headers:{ apikey:KEY, ...(process.env.SUPABASE_SECRET_KEY?{}:{Authorization:"Bearer "+KEY}), "Content-Type":"application/json", Prefer:"return=representation", ...options.headers } });
