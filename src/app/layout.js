@@ -25,7 +25,7 @@ export default function RootLayout({ children }) {
       <body className={`${jakarta.className} min-h-screen flex flex-col bg-base-100 text-base-content`}>
         <Toaster position="top-right" />
         <Navbar />
-        <div className="fixed bottom-[5.25rem] right-3 z-[60] lg:bottom-4"><PWARegister /></div>
+        <div className="fixed right-3 top-[4.5rem] z-[60] sm:right-5"><PWARegister /></div>
         <main className="flex-grow pb-20 lg:pb-0">{children}</main>
         <MobileAppNav />
         <Footer />
