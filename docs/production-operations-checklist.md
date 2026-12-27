@@ -4,7 +4,7 @@
 
 ## ১. Production প্রকাশনা
 
-- [ ] Vercel-এর `sebabondhu-client-fnit` project-এ সঠিক GitHub repository `autocarebangladesh/sebabondhu-client` যুক্ত আছে।
+- [ ] Vercel-এর সঠিক project **`sebabondhu-client`**-এ GitHub repository `autocarebangladesh/sebabondhu-client` যুক্ত আছে। পুরোনো/ভুল `sebabondhu-client-fnit` project ব্যবহার করবেন না।
 - [ ] Production Branch `main`।
 - [ ] Vercel Environment Variables-এ অ্যাপের source code-এ ব্যবহৃত সব প্রয়োজনীয় variable আছে; Preview ও Production environment আলাদাভাবে যাচাই করুন।
 - [ ] Supabase URL এবং public/publishable client key সঠিক project-এর; কোনো service-role/secret key কখনো `NEXT_PUBLIC_*`, browser bundle, Git বা public log-এ নয়।
