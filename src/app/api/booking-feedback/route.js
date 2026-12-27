@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { consumePublicRateLimit } from "@/lib/public-rate-limit";
 const URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 async function db(path, options = {}) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -11,9 +12,11 @@ async function db(path, options = {}) {
 const phone = value => String(value || "").replace(/\D/g, "").replace(/^880/, "0");
 export async function POST(req) {
   try {
+    if (!(await consumePublicRateLimit(req, "booking-feedback:ip", "", 20, 3600))) return NextResponse.json({error:"অনেক বেশি অনুরোধ করা হয়েছে। পরে চেষ্টা করুন।"},{status:429});
     const b = await req.json();
     const code = String(b.booking_code || "").trim().toUpperCase();
     const mobile = phone(b.phone);
+    if (!(await consumePublicRateLimit(req, "booking-feedback:phone", mobile, 5, 3600))) return NextResponse.json({error:"এই নম্বর থেকে এক ঘণ্টায় সর্বোচ্চ ৫টি অনুরোধ করা যাবে।"},{status:429});
     if (!code || !/^01\d{9}$/.test(mobile)) return NextResponse.json({ error: "বুকিং কোড ও সঠিক মোবাইল নম্বর দিন।" }, { status: 400 });
     const rows = await db("bookings?booking_code=eq." + encodeURIComponent(code) + "&customer_phone=eq." + encodeURIComponent(mobile) + "&select=id,status,customer_confirmed_completion&limit=1");
     if (!rows?.length) return NextResponse.json({ error: "বুকিং কোড ও মোবাইল নম্বর মেলেনি।" }, { status: 404 });
