@@ -7,7 +7,7 @@ export async function POST(req) {
  try {
   const {id}=await req.json();
   if(!/^[0-9a-f-]{36}$/i.test(String(id||""))) return NextResponse.json({error:"সঠিক কর্মী নির্বাচন করুন।"},{status:400});
-  const key=(process.env.SUPABASE_SECRET_KEY || (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY));
+  const key=(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
   if(!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured on the server.");
   const url="https://udirqzemmlqivsgsvlsf.supabase.co/rest/v1/company_workers?id=eq."+id;
   const r=await fetch(url,{method:"PATCH",cache:"no-store",headers:{apikey:key,...(process.env.SUPABASE_SECRET_KEY?{}:{Authorization:"Bearer "+key}),"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({verification_status:"verified",availability_status:"available",updated_at:new Date().toISOString()})});
