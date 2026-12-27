@@ -19,11 +19,14 @@ test("admin can settle all due commission entries for one representative in a Ba
   const api = read("../src/app/api/admin/representative-commissions/route.js");
   const page = read("../src/app/admin/representative-commissions/page.js");
   assert.match(api, /b\.action==="settle_month"/);
+  assert.match(api, /!\/?\^\\d\{4\}-/);
   assert.match(api, /payment_status=eq\.due/);
   assert.match(api, /created_at=gte\./);
   assert.match(api, /created_at=lt\./);
   assert.match(api, /6\*60\*60\*1000/);
   assert.match(api, /Monthly payment reference/);
   assert.match(page, /মাসিক কমিশন পরিশোধ/);
+  assert.match(page, /timeZone:"Asia\/Dhaka"/);
+  assert.match(page, /currentBangladeshMonth/);
   assert.match(page, /settleMonth\(group\.representative_id,group\.month\)/);
 });
