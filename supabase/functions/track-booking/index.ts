@@ -37,7 +37,7 @@ Deno.serve(async (req: Request) => {
     const url = Deno.env.get("SUPABASE_URL")!;
     const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const db = createClient(url, key, { auth: { persistSession: false } });
-    if (!(await allowRequest(db, req, "track-booking", `${code}:${phone}`, 20, 3600))) {
+    if (!(await allowRequest(db, req, "track-booking", "", 20, 3600))) {
       return new Response(JSON.stringify({ error: "অনেকবার বুকিং খোঁজা হয়েছে। পরে চেষ্টা করুন।" }), { status: 429, headers: { ...cors, "Content-Type": "application/json", "Retry-After": "3600" } });
     }
     const { data, error } = await db
