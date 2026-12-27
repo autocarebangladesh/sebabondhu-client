@@ -82,14 +82,17 @@ export async function PATCH(request) {
 
       // Acceptance is a single database transaction. The database locks the job row,
       // rechecks worker eligibility and capacity, then updates both records atomically.
-      const result = await supabase("rpc/accept_labor_job_application", {
-        method: "POST",
-        body: JSON.stringify({ p_application_id: id }),
-      });
-      if (result?.error) {
-        return NextResponse.json({ error: result.error }, { status: 409 });
+      try {
+        const result = await supabase("rpc/accept_labor_job_application", {
+          method: "POST",
+          body: JSON.stringify({ p_application_id: id }),
+        });
+        return NextResponse.json({ success: true, ...result });
+      } catch (error) {
+        // Database validation conflicts (already decided, job full, worker ineligible)
+        // are expected business outcomes, not service outages.
+        return NextResponse.json({ error: error.message || "আবেদনটি গ্রহণ করা যায়নি।" }, { status: 409 });
       }
-      return NextResponse.json({ success: true, ...result });
     }
 
     let path;
