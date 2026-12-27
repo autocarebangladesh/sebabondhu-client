@@ -152,7 +152,7 @@ Deno.serve(async (req: Request) => {
       if (lookupError) throw lookupError;
       if (!job || normalizePhone(job.customer_phone) !== phone) return json({ error: "কাজের আইডি বা মোবাইল নম্বর মিলছে না।" }, 404);
       if (job.customer_confirmed_completion === true) {
-        return json({ job: { job_code: job.job_code, status: job.status }, message: "এই কাজের সম্পন্ন হওয়া আগেই নিশ্চিত করা হয়েছে।" });
+        return json({ job: { job_code: job.job_code, status: job.status, work_title: job.work_title, work_date: job.work_date, worker_count: job.worker_count, district: job.districts?.district_name || "" }, message: "এই কাজের সম্পন্ন হওয়া আগেই নিশ্চিত করা হয়েছে।" });
       }
       if (!["assigned", "in_progress"].includes(job.status)) {
         return json({ error: "শ্রমিক নির্ধারিত হওয়ার পর কাজ সম্পন্ন নিশ্চিত করা যাবে।" }, 409);
@@ -163,7 +163,7 @@ Deno.serve(async (req: Request) => {
         .select("job_code,status").maybeSingle();
       if (updateError) throw updateError;
       if (!updated) return json({ error: "কাজের অবস্থা পরিবর্তিত হয়েছে। আবার অবস্থা দেখুন।" }, 409);
-      return json({ job: updated, message: "ধন্যবাদ। কাজ সম্পন্ন নিশ্চিত হয়েছে; কমিশনের হিসাব স্বয়ংক্রিয়ভাবে তৈরি হবে।" });
+      return json({ job: { job_code: updated.job_code, status: updated.status, work_title: job.work_title, work_date: job.work_date, worker_count: job.worker_count, district: job.districts?.district_name || "" }, message: "ধন্যবাদ। কাজ সম্পন্ন নিশ্চিত হয়েছে; কমিশনের হিসাব স্বয়ংক্রিয়ভাবে তৈরি হবে।" });
     }
 
     if (action === "track_job") {
