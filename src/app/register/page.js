@@ -68,13 +68,12 @@ export default function RegisterPage() {
             />
           </div>
           <div>
-            <label className="label"><span className="label-text">Photo URL</span></label>
+            <label className="label"><span className="label-text">Photo URL (ঐচ্ছিক)</span></label>
             <input
               type="url"
-              required
               value={photoURL}
               onChange={(e) => setPhotoURL(e.target.value)}
-              placeholder="https://example.com/photo.jpg"
+              placeholder="ছবি না দিলেও হবে"
               className="input input-bordered w-full"
             />
           </div>
