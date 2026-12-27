@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { consumePublicRateLimit } from "@/lib/public-rate-limit";
 const SUPABASE_URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 async function db(path, options={}) {
@@ -11,6 +12,7 @@ async function db(path, options={}) {
 const phone = v => String(v||"").replace(/\D/g,"").replace(/^880/,"0");
 export async function GET(req) {
   try {
+    if (!(await consumePublicRateLimit(req, "shops:read", "", 120, 60))) return NextResponse.json({error:"অনেক বেশি অনুরোধ করা হয়েছে। এক মিনিট পরে চেষ্টা করুন।"},{status:429});
     const {searchParams}=new globalThis.URL(req.url);
     const district=searchParams.get("district");
     const category=searchParams.get("category");
@@ -24,10 +26,12 @@ export async function GET(req) {
 }
 export async function POST(req) {
   try {
+    if (!(await consumePublicRateLimit(req, "shops:register:ip", "", 10, 86400))) return NextResponse.json({error:"আজ অনেকবার দোকানের আবেদন করা হয়েছে। পরে চেষ্টা করুন।"},{status:429});
     const b=await req.json();
     const shop_name=String(b.shop_name||"").trim().slice(0,160);
     const owner_name=String(b.owner_name||"").trim().slice(0,120);
     const contact_phone=phone(b.contact_phone);
+    if (!(await consumePublicRateLimit(req, "shops:register:phone", contact_phone, 3, 86400))) return NextResponse.json({error:"এই নম্বর থেকে আজ সর্বোচ্চ ৩টি দোকানের আবেদন করা যাবে।"},{status:429});
     const whatsapp_phone=phone(b.whatsapp_phone||b.contact_phone);
     const district_id=String(b.district_id||"");
     const upazila=String(b.upazila||"").trim().slice(0,100);
