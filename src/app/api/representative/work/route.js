@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthorizedRepresentative } from "@/lib/representative-auth";
 const SUPABASE_URL="https://udirqzemmlqivsgsvlsf.supabase.co";
-async function db(path,options={}){const key=(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);if(!key)throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing.");const r=await fetch(`${SUPABASE_URL}/rest/v1/${path}`,{...options,cache:"no-store",headers:{apikey:key,Authorization:`Bearer ${key}`,"Content-Type":"application/json",Prefer:"return=representation",...options.headers}});const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.message||"Database error");return d;}
+async function db(path,options={}){const key=(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);if(!key)throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing.");const r=await fetch(`${SUPABASE_URL}/rest/v1/${path}`,{...options,cache:"no-store",headers:{apikey:key,...(process.env.SUPABASE_SECRET_KEY?{}:{Authorization:`Bearer ${key}`}),"Content-Type":"application/json",Prefer:"return=representation",...options.headers}});const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.message||"Database error");return d;}
 async function representative(req){return getAuthorizedRepresentative(req);}
 const phone=v=>String(v||"").replace(/\D/g,"").replace(/^880/,"0");
 const validPhone=v=>/^01\d{9}$/.test(phone(v));
