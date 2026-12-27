@@ -9,7 +9,7 @@ async function authorizedFetch(url, options = {}) {
 const workerTypes = { daily_laborer: "সাধারণ দিনমজুর", agricultural_worker: "কৃষিশ্রমিক", construction_worker: "নির্মাণশ্রমিক" };
 
 export default function LaborAdminPage() {
-  const [data, setData] = useState({ workers: [], jobs: [], representatives: [] });
+  const [data, setData] = useState({ workers: [], jobs: [], representatives: [], applications: [] });
   const [assignments, setAssignments] = useState({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
@@ -22,7 +22,7 @@ export default function LaborAdminPage() {
       const response = await authorizedFetch("/api/admin/labor-moderation", { cache: "no-store" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "তথ্য লোড করা যায়নি।");
-      setData({ workers: result.workers || [], jobs: result.jobs || [], representatives: result.representatives || [] });
+      setData({ workers: result.workers || [], jobs: result.jobs || [], representatives: result.representatives || [], applications: result.applications || [] });
       setAssignments(previous => {
         const next = { ...previous };
         for (const worker of result.workers || []) {
@@ -65,6 +65,7 @@ export default function LaborAdminPage() {
         <div className="mt-5 flex flex-wrap gap-3">
           <span className="rounded-xl bg-white/15 px-4 py-2">যাচাই অপেক্ষমাণ শ্রমিক: {data.workers.length}</span>
           <span className="rounded-xl bg-white/15 px-4 py-2">নতুন কাজ: {data.jobs.length}</span>
+          <span className="rounded-xl bg-white/15 px-4 py-2">শ্রমিকের আবেদন: {data.applications.length}</span>
           <button onClick={load} className="btn btn-sm btn-outline border-white text-white">রিফ্রেশ</button>
         </div>
       </div>
@@ -117,6 +118,29 @@ export default function LaborAdminPage() {
               </div>
             </article>)}
             {!data.jobs.length && <p className="rounded-xl bg-base-100 p-6 text-base-content/60">এখন কোনো নতুন কাজ যাচাইয়ের অপেক্ষায় নেই।</p>}
+          </div>
+        </section>
+        <section className="mt-10">
+          <h2 className="text-2xl font-bold">শ্রমিকের আবেদন যাচাই</h2>
+          <p className="mt-1 text-sm text-base-content/65">প্রতিনিধির মাধ্যমে আসা যাচাইকৃত শ্রমিকের আবেদন গ্রহণ করলে প্রয়োজনীয় লোকসংখ্যা পূরণে কাজটি নির্ধারিত হবে।</p>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {data.applications.map(a => <article key={a.id} className="rounded-2xl border border-base-300 bg-base-100 p-5 shadow-sm">
+              <span className="badge badge-warning">অপেক্ষমাণ আবেদন</span>
+              <h3 className="mt-2 text-lg font-bold">{a.worker_profiles?.full_name || "শ্রমিক"}</h3>
+              <p className="text-sm">মোবাইল: {a.worker_profiles?.phone || "—"} · {workerTypes[a.worker_profiles?.worker_type] || a.worker_profiles?.worker_type}</p>
+              <div className="mt-3 rounded-xl bg-base-200 p-3">
+                <b>{a.labor_job_requests?.work_title || "কাজ"}</b>
+                <p className="text-sm">কাজের আইডি: {a.labor_job_requests?.job_code || "—"}</p>
+                <p className="text-sm">প্রয়োজন: {a.labor_job_requests?.worker_count || 0} জন · বর্তমান অবস্থা: {a.labor_job_requests?.status || "—"}</p>
+              </div>
+              {a.proposed_wage != null && <p className="mt-2 text-sm">প্রস্তাবিত মজুরি: ৳{a.proposed_wage}</p>}
+              <p className="mt-2 text-sm text-base-content/60">{a.message || ""}</p>
+              <div className="mt-4 flex gap-2">
+                <button disabled={!!busy} onClick={() => update("application", a.id, "accepted")} className="btn btn-success btn-sm">আবেদন গ্রহণ</button>
+                <button disabled={!!busy} onClick={() => update("application", a.id, "rejected")} className="btn btn-error btn-outline btn-sm">বাতিল</button>
+              </div>
+            </article>)}
+            {!data.applications.length && <p className="rounded-xl bg-base-100 p-6 text-base-content/60">এখন কোনো শ্রমিকের আবেদন অপেক্ষমাণ নেই।</p>}
           </div>
         </section>
       </>}

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { consumePublicRateLimit } from "@/lib/public-rate-limit";
 
 const URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 const TYPES = new Set(["provider_behavior", "work_quality", "price", "delay", "safety", "other"]);
@@ -29,10 +30,12 @@ async function db(path, options = {}) {
 
 export async function POST(request) {
   try {
+    if (!(await consumePublicRateLimit(request, "complaints:ip", "", 20, 3600))) return NextResponse.json({error:"অনেক বেশি অভিযোগের অনুরোধ। পরে আবার চেষ্টা করুন।"},{status:429});
     const body = await request.json();
     if (String(body.website || "").trim()) return NextResponse.json({ message: "অভিযোগ গ্রহণ করা হয়েছে।" }, { status: 201 });
     const bookingCode = String(body.booking_code || "").trim().toUpperCase();
     const phone = normalizePhone(body.contact_phone);
+    if (!(await consumePublicRateLimit(request, "complaints:phone", phone, 5, 3600))) return NextResponse.json({error:"এই নম্বর থেকে এক ঘণ্টায় সর্বোচ্চ ৫টি অভিযোগের অনুরোধ করা যাবে।"},{status:429});
     const type = String(body.complaint_type || "");
     const description = String(body.description || "").trim().slice(0, 2000);
     if (!/^SB-[A-Z0-9]{6,16}$/.test(bookingCode) || !/^01\d{9}$/.test(phone) || !TYPES.has(type) || description.length < 10) {

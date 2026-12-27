@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { consumePublicRateLimit } from "@/lib/public-rate-limit";
 
 const SUPABASE_URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 function cleanPhone(value) {
@@ -26,9 +27,11 @@ export async function GET() {
 
 export async function POST(req) {
   try {
+    if (!(await consumePublicRateLimit(req, "company-workforce:ip", "", 10, 86400))) return NextResponse.json({error:"আজ অনেকবার কাজের অনুরোধ করা হয়েছে। পরে চেষ্টা করুন।"},{status:429});
     const body = await req.json();
     if (String(body.website || "").trim()) return NextResponse.json({ message: "অনুরোধ গ্রহণ করা হয়েছে।" });
     const phone = cleanPhone(body.customer_phone);
+    if (phone && !(await consumePublicRateLimit(req, "company-workforce:phone", phone, 3, 86400))) return NextResponse.json({error:"এই নম্বর থেকে দিনে সর্বোচ্চ ৩টি কাজের অনুরোধ করা যাবে।"},{status:429});
     const name = String(body.customer_name || "").trim();
     const address = String(body.address || "").trim();
     const description = String(body.work_description || "").trim();

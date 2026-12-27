@@ -24,19 +24,25 @@ async function supabase(path, options = {}) {
     },
   });
   const data = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(data?.message || "Database request failed.");
+  if (!response.ok) {
+    const error = new Error(data?.message || "Database request failed.");
+    error.status = response.status;
+    error.code = data?.code || null;
+    throw error;
+  }
   return data;
 }
 
 export async function GET(request) {
   if (!(await requireAdmin(request))) return NextResponse.json({ error: "অ্যাডমিন অনুমতি প্রয়োজন।" }, { status: 403 });
   try {
-    const [workers, jobs, representatives] = await Promise.all([
+    const [workers, jobs, representatives, applications] = await Promise.all([
       supabase("worker_profiles?select=id,full_name,phone,worker_type,district_id,upazila,union_name,village,skills,daily_wage_min,verification_status,created_by_rep_id,created_at,districts(district_name)&verification_status=eq.pending&order=created_at.desc"),
       supabase("labor_job_requests?select=id,job_code,customer_name,customer_phone,worker_type,work_title,work_details,worker_count,wage_amount,work_date,upazila,union_name,village,status,created_at,districts(district_name)&status=eq.new&order=created_at.desc"),
       supabase("representatives?select=id,full_name,phone,district_ids&is_active=eq.true&order=full_name"),
+      supabase("labor_job_applications?select=id,job_id,worker_id,message,proposed_wage,status,created_at,worker_profiles(full_name,phone,worker_type,verification_status,district_id),labor_job_requests(job_code,work_title,worker_count,status,assigned_rep_id,district_id)&status=eq.pending&order=created_at.asc"),
     ]);
-    return NextResponse.json({ workers, jobs, representatives });
+    return NextResponse.json({ workers, jobs, representatives, applications });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 503 });
   }
@@ -68,6 +74,31 @@ export async function PATCH(request) {
       });
       if (!updated?.length) return NextResponse.json({ error: "শ্রমিকের তথ্য পরিবর্তন হয়নি।" }, { status: 409 });
       return NextResponse.json({ success: true, record: updated[0] });
+    }
+
+    if (kind === "application" && ["accepted", "rejected"].includes(status)) {
+      if (status === "rejected") {
+        const updated = await supabase(`labor_job_applications?id=eq.${id}&status=eq.pending`, {
+          method: "PATCH", body: JSON.stringify({ status: "rejected", updated_at: new Date().toISOString() }),
+        });
+        if (!updated?.length) return NextResponse.json({ error: "আবেদনটি পাওয়া যায়নি অথবা আগে সিদ্ধান্ত হয়েছে।" }, { status: 409 });
+        return NextResponse.json({ success: true, application: updated[0] });
+      }
+
+      // Acceptance is a single database transaction. The database locks the job row,
+      // rechecks worker eligibility and capacity, then updates both records atomically.
+      try {
+        const result = await supabase("rpc/accept_labor_job_application", {
+          method: "POST",
+          body: JSON.stringify({ p_application_id: id }),
+        });
+        return NextResponse.json({ success: true, ...result });
+      } catch (error) {
+        // Database validation conflicts (already decided, job full, worker ineligible)
+        // are expected business outcomes, not service outages.
+        const statusCode = error.code === "P0001" ? 409 : 503;
+        return NextResponse.json({ error: error.message || "আবেদনটি গ্রহণ করা যায়নি।" }, { status: statusCode });
+      }
     }
 
     let path;
