@@ -18,8 +18,11 @@ begin
   where id = p_application_id
   for update;
 
-  if not found or v_application.status <> 'pending' then
-    raise exception 'আবেদনটি পাওয়া যায়নি অথবা আগে সিদ্ধান্ত হয়েছে।';
+  if not found then
+    raise exception 'আবেদনটি পাওয়া যায়নি অথবা আগে সিদ্ধান্ত হয়েছে.';
+  end if;
+  if v_application.status <> 'pending' then
+    raise exception 'আবেদনটি পাওয়া যায়নি অথবা আগে সিদ্ধান্ত হয়েছে.';
   end if;
 
   -- A row lock serializes every acceptance for this job.
@@ -28,8 +31,11 @@ begin
   where id = v_application.job_id
   for update;
 
-  if not found or v_job.status not in ('reviewing', 'workers_found') or v_job.assigned_rep_id is null then
-    raise exception 'কাজটি এখন শ্রমিক নিয়োগের জন্য প্রস্তুত নয়।';
+  if not found then
+    raise exception 'কাজটি এখন শ্রমিক নিয়োগের জন্য প্রস্তুত নয়.';
+  end if;
+  if v_job.status not in ('reviewing', 'workers_found') or v_job.assigned_rep_id is null then
+    raise exception 'কাজটি এখন শ্রমিক নিয়োগের জন্য প্রস্তুত নয়.';
   end if;
 
   select * into v_worker
@@ -37,9 +43,12 @@ begin
   where id = v_application.worker_id
   for share;
 
-  if not found or v_worker.verification_status <> 'verified' or v_worker.is_active is not true
+  if not found then
+    raise exception 'শ্রমিকের যাচাইকরণ বা জেলার তথ্য কাজের সঙ্গে মেলেনি.';
+  end if;
+  if v_worker.verification_status <> 'verified' or v_worker.is_active is not true
      or v_worker.district_id <> v_job.district_id then
-    raise exception 'শ্রমিকের যাচাইকরণ বা জেলার তথ্য কাজের সঙ্গে মেলেনি।';
+    raise exception 'শ্রমিকের যাচাইকরণ বা জেলার তথ্য কাজের সঙ্গে মেলেনি.';
   end if;
 
   if exists (
