@@ -24,7 +24,12 @@ async function supabase(path, options = {}) {
     },
   });
   const data = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(data?.message || "Database request failed.");
+  if (!response.ok) {
+    const error = new Error(data?.message || "Database request failed.");
+    error.status = response.status;
+    error.code = data?.code || null;
+    throw error;
+  }
   return data;
 }
 
@@ -91,7 +96,8 @@ export async function PATCH(request) {
       } catch (error) {
         // Database validation conflicts (already decided, job full, worker ineligible)
         // are expected business outcomes, not service outages.
-        return NextResponse.json({ error: error.message || "আবেদনটি গ্রহণ করা যায়নি।" }, { status: 409 });
+        const statusCode = error.code === "P0001" ? 409 : 503;
+        return NextResponse.json({ error: error.message || "আবেদনটি গ্রহণ করা যায়নি।" }, { status: statusCode });
       }
     }
 
