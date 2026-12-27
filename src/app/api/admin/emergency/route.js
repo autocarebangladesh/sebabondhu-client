@@ -3,7 +3,7 @@ import { getAuthenticatedUser } from "@/lib/auth";
 const URL="https://udirqzemmlqivsgsvlsf.supabase.co";
 const OWNER="sastrading52@gmail.com";
 async function owner(req){const u=await getAuthenticatedUser(req);return u?.email?.toLowerCase()===OWNER;}
-async function db(path,options={}){const key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!key)throw new Error("সার্ভার সেটআপ অসম্পূর্ণ।");const r=await fetch(URL+"/rest/v1/"+path,{...options,cache:"no-store",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=representation",...options.headers}});const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.message||"ডেটাবেজ অনুরোধ ব্যর্থ");return d;}
+async function db(path,options={}){const secretKey=process.env.SUPABASE_SECRET_KEY;const legacyKey=process.env.SUPABASE_SERVICE_ROLE_KEY;const key=secretKey||legacyKey;if(!key)throw new Error("সার্ভার সেটআপ অসম্পূর্ণ: Supabase server key পাওয়া যায়নি।");const credentials=secretKey?{apikey:key}:{apikey:key,Authorization:"Bearer "+key};const r=await fetch(URL+"/rest/v1/"+path,{...options,cache:"no-store",headers:{...credentials,"Content-Type":"application/json",Prefer:"return=representation",...options.headers}});const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.message||"ডেটাবেজ অনুরোধ ব্যর্থ");return d;}
 const cats=["hospital","police","fire_service","ambulance","blood_donor","pharmacy","health_service","other"];
 const BLOOD_GROUPS=["A+","A-","B+","B-","AB+","AB-","O+","O-"];
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
