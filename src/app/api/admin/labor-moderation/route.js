@@ -72,35 +72,24 @@ export async function PATCH(request) {
     }
 
     if (kind === "application" && ["accepted", "rejected"].includes(status)) {
-      const applications = await supabase(`labor_job_applications?id=eq.${id}&status=eq.pending&select=id,job_id,worker_id`);
-      if (!applications?.length) return NextResponse.json({ error: "আবেদনটি পাওয়া যায়নি অথবা আগে সিদ্ধান্ত হয়েছে।" }, { status: 409 });
-      const application = applications[0];
       if (status === "rejected") {
         const updated = await supabase(`labor_job_applications?id=eq.${id}&status=eq.pending`, {
           method: "PATCH", body: JSON.stringify({ status: "rejected", updated_at: new Date().toISOString() }),
         });
-        if (!updated?.length) return NextResponse.json({ error: "আবেদনটি পরিবর্তন হয়নি।" }, { status: 409 });
+        if (!updated?.length) return NextResponse.json({ error: "আবেদনটি পাওয়া যায়নি অথবা আগে সিদ্ধান্ত হয়েছে।" }, { status: 409 });
         return NextResponse.json({ success: true, application: updated[0] });
       }
-      const [workers, jobs, accepted] = await Promise.all([
-        supabase(`worker_profiles?id=eq.${application.worker_id}&verification_status=eq.verified&is_active=eq.true&select=id,district_id`),
-        supabase(`labor_job_requests?id=eq.${application.job_id}&status=in.(reviewing,workers_found)&select=id,district_id,worker_count,assigned_rep_id,status`),
-        supabase(`labor_job_applications?job_id=eq.${application.job_id}&status=eq.accepted&select=id`),
-      ]);
-      if (!workers?.length || !jobs?.length || !jobs[0].assigned_rep_id || workers[0].district_id !== jobs[0].district_id) {
-        return NextResponse.json({ error: "যাচাইকৃত শ্রমিক ও প্রকাশিত দায়িত্বপ্রাপ্ত কাজের তথ্য মিলছে না।" }, { status: 409 });
+
+      // Acceptance is a single database transaction. The database locks the job row,
+      // rechecks worker eligibility and capacity, then updates both records atomically.
+      const result = await supabase("rpc/accept_labor_job_application", {
+        method: "POST",
+        body: JSON.stringify({ p_application_id: id }),
+      });
+      if (result?.error) {
+        return NextResponse.json({ error: result.error }, { status: 409 });
       }
-      if (accepted.length >= jobs[0].worker_count) return NextResponse.json({ error: "এই কাজের প্রয়োজনীয় শ্রমিক ইতিমধ্যে নির্ধারিত হয়েছে।" }, { status: 409 });
-      const updated = await supabase(`labor_job_applications?id=eq.${id}&status=eq.pending`, {
-        method: "PATCH", body: JSON.stringify({ status: "accepted", updated_at: new Date().toISOString() }),
-      });
-      if (!updated?.length) return NextResponse.json({ error: "আবেদনটি পরিবর্তন হয়নি।" }, { status: 409 });
-      const acceptedCount = accepted.length + 1;
-      const nextJobStatus = acceptedCount >= jobs[0].worker_count ? "assigned" : "workers_found";
-      await supabase(`labor_job_requests?id=eq.${application.job_id}&status=in.(reviewing,workers_found)`, {
-        method: "PATCH", body: JSON.stringify({ status: nextJobStatus, updated_at: new Date().toISOString() }),
-      });
-      return NextResponse.json({ success: true, application: updated[0], job_status: nextJobStatus });
+      return NextResponse.json({ success: true, ...result });
     }
 
     let path;
