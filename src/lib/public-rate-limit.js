@@ -9,7 +9,7 @@ export function publicRateLimitHash(scope, ip, identity = "") {
 export async function consumePublicRateLimit(request, scope, identity = "", limit = 60, windowSeconds = 60) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error("সার্ভার সেটআপ অসম্পূর্ণ।");
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
   const ip = request.headers.get("cf-connecting-ip")?.trim()
     || request.headers.get("x-real-ip")?.trim()
     || forwarded
