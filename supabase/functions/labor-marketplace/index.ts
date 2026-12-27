@@ -137,6 +137,35 @@ Deno.serve(async (req: Request) => {
     }
 
 
+    if (action === "confirm_job_completion") {
+      const job_code = clean(body.job_code, 20).toUpperCase();
+      const phone = normalizePhone(body.phone);
+      if (!(await allowRequest(db, req, "labor-marketplace:confirm-completion", phone, 5, 3600))) {
+        return json({ error: "এই নম্বর থেকে এক ঘণ্টায় সর্বোচ্চ ৫ বার কাজ সম্পন্ন নিশ্চিত করা যাবে।" }, 429);
+      }
+      if (!/^SL-[A-F0-9]{10}$/.test(job_code) || !validPhone(phone)) {
+        return json({ error: "সঠিক কাজের আইডি ও মোবাইল নম্বর দিন।" }, 400);
+      }
+      const { data: job, error: lookupError } = await db.from("labor_job_requests")
+        .select("id,job_code,customer_phone,status,customer_confirmed_completion,work_title,work_date,worker_count,districts(district_name)")
+        .eq("job_code", job_code).maybeSingle();
+      if (lookupError) throw lookupError;
+      if (!job || normalizePhone(job.customer_phone) !== phone) return json({ error: "কাজের আইডি বা মোবাইল নম্বর মিলছে না।" }, 404);
+      if (job.customer_confirmed_completion === true) {
+        return json({ job: { job_code: job.job_code, status: job.status }, message: "এই কাজের সম্পন্ন হওয়া আগেই নিশ্চিত করা হয়েছে।" });
+      }
+      if (!["assigned", "in_progress"].includes(job.status)) {
+        return json({ error: "শ্রমিক নির্ধারিত হওয়ার পর কাজ সম্পন্ন নিশ্চিত করা যাবে।" }, 409);
+      }
+      const { data: updated, error: updateError } = await db.from("labor_job_requests")
+        .update({ status: "completed", customer_confirmed_completion: true, updated_at: new Date().toISOString() })
+        .eq("id", job.id).eq("customer_confirmed_completion", false).in("status", ["assigned", "in_progress"])
+        .select("job_code,status").maybeSingle();
+      if (updateError) throw updateError;
+      if (!updated) return json({ error: "কাজের অবস্থা পরিবর্তিত হয়েছে। আবার অবস্থা দেখুন।" }, 409);
+      return json({ job: updated, message: "ধন্যবাদ। কাজ সম্পন্ন নিশ্চিত হয়েছে; কমিশনের হিসাব স্বয়ংক্রিয়ভাবে তৈরি হবে।" });
+    }
+
     if (action === "track_job") {
       const job_code = clean(body.job_code, 20).toUpperCase();
       const phone = normalizePhone(body.phone);

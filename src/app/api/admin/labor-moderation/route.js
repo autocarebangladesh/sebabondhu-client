@@ -31,12 +31,13 @@ async function supabase(path, options = {}) {
 export async function GET(request) {
   if (!(await requireAdmin(request))) return NextResponse.json({ error: "অ্যাডমিন অনুমতি প্রয়োজন।" }, { status: 403 });
   try {
-    const [workers, jobs, representatives] = await Promise.all([
+    const [workers, jobs, representatives, applications] = await Promise.all([
       supabase("worker_profiles?select=id,full_name,phone,worker_type,district_id,upazila,union_name,village,skills,daily_wage_min,verification_status,created_by_rep_id,created_at,districts(district_name)&verification_status=eq.pending&order=created_at.desc"),
       supabase("labor_job_requests?select=id,job_code,customer_name,customer_phone,worker_type,work_title,work_details,worker_count,wage_amount,work_date,upazila,union_name,village,status,created_at,districts(district_name)&status=eq.new&order=created_at.desc"),
       supabase("representatives?select=id,full_name,phone,district_ids&is_active=eq.true&order=full_name"),
+      supabase("labor_job_applications?select=id,job_id,worker_id,message,proposed_wage,status,created_at,worker_profiles(full_name,phone,worker_type,verification_status,district_id),labor_job_requests(job_code,work_title,worker_count,status,assigned_rep_id,district_id)&status=eq.pending&order=created_at.asc"),
     ]);
-    return NextResponse.json({ workers, jobs, representatives });
+    return NextResponse.json({ workers, jobs, representatives, applications });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 503 });
   }
@@ -68,6 +69,38 @@ export async function PATCH(request) {
       });
       if (!updated?.length) return NextResponse.json({ error: "শ্রমিকের তথ্য পরিবর্তন হয়নি।" }, { status: 409 });
       return NextResponse.json({ success: true, record: updated[0] });
+    }
+
+    if (kind === "application" && ["accepted", "rejected"].includes(status)) {
+      const applications = await supabase(`labor_job_applications?id=eq.${id}&status=eq.pending&select=id,job_id,worker_id`);
+      if (!applications?.length) return NextResponse.json({ error: "আবেদনটি পাওয়া যায়নি অথবা আগে সিদ্ধান্ত হয়েছে।" }, { status: 409 });
+      const application = applications[0];
+      if (status === "rejected") {
+        const updated = await supabase(`labor_job_applications?id=eq.${id}&status=eq.pending`, {
+          method: "PATCH", body: JSON.stringify({ status: "rejected", updated_at: new Date().toISOString() }),
+        });
+        if (!updated?.length) return NextResponse.json({ error: "আবেদনটি পরিবর্তন হয়নি।" }, { status: 409 });
+        return NextResponse.json({ success: true, application: updated[0] });
+      }
+      const [workers, jobs, accepted] = await Promise.all([
+        supabase(`worker_profiles?id=eq.${application.worker_id}&verification_status=eq.verified&is_active=eq.true&select=id,district_id`),
+        supabase(`labor_job_requests?id=eq.${application.job_id}&status=in.(reviewing,workers_found)&select=id,district_id,worker_count,assigned_rep_id,status`),
+        supabase(`labor_job_applications?job_id=eq.${application.job_id}&status=eq.accepted&select=id`),
+      ]);
+      if (!workers?.length || !jobs?.length || !jobs[0].assigned_rep_id || workers[0].district_id !== jobs[0].district_id) {
+        return NextResponse.json({ error: "যাচাইকৃত শ্রমিক ও প্রকাশিত দায়িত্বপ্রাপ্ত কাজের তথ্য মিলছে না।" }, { status: 409 });
+      }
+      if (accepted.length >= jobs[0].worker_count) return NextResponse.json({ error: "এই কাজের প্রয়োজনীয় শ্রমিক ইতিমধ্যে নির্ধারিত হয়েছে।" }, { status: 409 });
+      const updated = await supabase(`labor_job_applications?id=eq.${id}&status=eq.pending`, {
+        method: "PATCH", body: JSON.stringify({ status: "accepted", updated_at: new Date().toISOString() }),
+      });
+      if (!updated?.length) return NextResponse.json({ error: "আবেদনটি পরিবর্তন হয়নি।" }, { status: 409 });
+      const acceptedCount = accepted.length + 1;
+      const nextJobStatus = acceptedCount >= jobs[0].worker_count ? "assigned" : "workers_found";
+      await supabase(`labor_job_requests?id=eq.${application.job_id}&status=in.(reviewing,workers_found)`, {
+        method: "PATCH", body: JSON.stringify({ status: nextJobStatus, updated_at: new Date().toISOString() }),
+      });
+      return NextResponse.json({ success: true, application: updated[0], job_status: nextJobStatus });
     }
 
     let path;
