@@ -4,14 +4,17 @@ import fs from "node:fs";
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("admin can review representative worker applications and assign the requested worker count", () => {
+test("admin can review worker applications and accept them through the atomic database operation", () => {
   const api = read("../src/app/api/admin/labor-moderation/route.js");
   const page = read("../src/app/admin/labor/page.js");
+  const migration = read("../supabase/migrations/20261227190000_atomic_labor_application_acceptance.sql");
   assert.match(api, /labor_job_applications\?select=id,job_id,worker_id,message,proposed_wage,status,created_at/);
   assert.match(api, /kind === "application" && \["accepted", "rejected"\]/);
-  assert.match(api, /verification_status=eq\.verified&is_active=eq\.true/);
-  assert.match(api, /acceptedCount >= jobs\[0\]\.worker_count/);
-  assert.match(api, /status: nextJobStatus/);
+  assert.match(api, /rpc\/accept_labor_job_application/);
+  assert.doesNotMatch(api, /acceptedCount >= jobs\[0\]\.worker_count/);
+  assert.match(migration, /for update/i);
+  assert.match(migration, /v_accepted_count >= v_job\.worker_count/);
+  assert.match(migration, /grant execute on function public\.accept_labor_job_application\(uuid\) to service_role/i);
   assert.match(page, /শ্রমিকের আবেদন যাচাই/);
   assert.match(page, /update\("application", a\.id, "accepted"\)/);
 });
