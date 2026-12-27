@@ -42,9 +42,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4">
+    <div className="min-h-[80vh] flex items-center justify-center px-4 py-8">
       <div className="card w-full max-w-md bg-base-200 border border-primary/20 shadow-xl p-8">
-        <h2 className="text-3xl font-bold text-center mb-6">Login to SebaBondhu</h2>
+        <p className="text-xs font-bold tracking-widest text-primary text-center mb-2">SEBABONDHU • USER ACCESS</p>
+        <h2 className="text-3xl font-bold text-center mb-2">গ্রাহক / প্রতিনিধি লগইন</h2>
+        <p className="text-sm text-center opacity-70 mb-6">আপনার Email ও Password দিয়ে প্রবেশ করুন।</p>
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label className="label"><span className="label-text">Email</span></label>
@@ -54,6 +56,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
+              autoComplete="username"
               className="input input-bordered w-full"
             />
           </div>
@@ -65,6 +68,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
+              autoComplete="current-password"
               className="input input-bordered w-full"
             />
           </div>
@@ -72,14 +76,21 @@ export default function LoginPage() {
             <label className="label"><span className="label-text">অফিসার Access Code (শুধু প্রতিনিধিদের জন্য)</span></label>
             <input type="text" autoComplete="off" value={accessCode}
               onChange={(e) => setAccessCode(e.target.value.toUpperCase().replace(/[^A-F0-9]/g, "").slice(0, 16))}
-              placeholder="Admin-এর দেওয়া ১৬ অক্ষরের কোড" maxLength={16}
+              placeholder="প্রতিনিধিদের ১৬ অক্ষরের কোড" maxLength={16}
               className="input input-bordered w-full" />
-            <p className="mt-1 text-xs opacity-65">গ্রাহকদের এই ঘর পূরণ করতে হবে না।</p>
+            <p className="mt-1 text-xs opacity-65">গ্রাহকরা এই ঘর খালি রাখবেন। শুধু অনুমোদিত প্রতিনিধিরা Admin-এর দেওয়া কোড লিখবেন।</p>
           </div>
           <button type="submit" className="btn btn-primary w-full rounded-full">
             {hasAuthenticated ? "Access Code যাচাই করুন" : "Login"}
           </button>
         </form>
+
+        <div className="mt-6 rounded-xl border border-primary/20 p-3 text-center">
+          <p className="text-sm font-semibold">আপনি কি Owner Admin?</p>
+          <Link href="/admin/login" className="btn btn-outline btn-primary btn-sm mt-2 w-full rounded-full">
+            আলাদা Admin Login
+          </Link>
+        </div>
 
         <p className="text-center text-sm mt-6">
           New to SebaBondhu?{" "}
