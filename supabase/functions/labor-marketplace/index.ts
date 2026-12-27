@@ -140,7 +140,7 @@ Deno.serve(async (req: Request) => {
     if (action === "track_job") {
       const job_code = clean(body.job_code, 20).toUpperCase();
       const phone = normalizePhone(body.phone);
-      if (!(await allowRequest(db, req, "labor-marketplace:track-job", `${job_code}:${phone}`, 20, 3600))) return json({ error: "অনেকবার কাজের তথ্য খোঁজা হয়েছে। পরে চেষ্টা করুন।" }, 429);
+      if (!(await allowRequest(db, req, "labor-marketplace:track-job", "", 20, 3600))) return json({ error: "অনেকবার কাজের তথ্য খোঁজা হয়েছে। পরে চেষ্টা করুন।" }, 429);
       if (!/^SL-[A-F0-9]{10}$/.test(job_code) || !validPhone(phone)) {
         return json({ error: "সঠিক কাজের আইডি ও মোবাইল নম্বর দিন।" }, 400);
       }
