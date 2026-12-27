@@ -11,8 +11,11 @@ test("admin can review worker applications and accept them through the atomic da
   assert.match(api, /labor_job_applications\?select=id,job_id,worker_id,message,proposed_wage,status,created_at/);
   assert.match(api, /kind === "application" && \["accepted", "rejected"\]/);
   assert.match(api, /rpc\/accept_labor_job_application/);
+  assert.match(api, /error\.code === "P0001" \? 409 : 503/);
+  assert.match(api, /error\.code = data\?\.code \|\| null/);
   assert.doesNotMatch(api, /acceptedCount >= jobs\[0\]\.worker_count/);
   assert.match(migration, /for update/i);
+  assert.match(migration, /if not found then/i);
   assert.match(migration, /v_accepted_count >= v_job\.worker_count/);
   assert.match(migration, /grant execute on function public\.accept_labor_job_application\(uuid\) to service_role/i);
   assert.match(page, /শ্রমিকের আবেদন যাচাই/);
