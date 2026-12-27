@@ -54,7 +54,7 @@ export default function LoginPage() {
               type="email"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); setHasAuthenticated(false); }}
               placeholder="you@example.com"
               autoComplete="username"
               className="input input-bordered w-full"
@@ -66,7 +66,7 @@ export default function LoginPage() {
               type="password"
               required
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => { setPassword(e.target.value); setHasAuthenticated(false); }}
               placeholder="••••••••"
               autoComplete="current-password"
               className="input input-bordered w-full"
