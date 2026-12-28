@@ -81,6 +81,14 @@ export default function LoginPage() {
           </button>
         </form>
 
+        <div className="mt-5 rounded-xl border border-primary/25 bg-base-100 p-4 text-center">
+          <p className="text-sm font-semibold">আপনি কি সেবাবন্ধুর মালিক?</p>
+          <p className="mt-1 text-xs text-base-content/60">Owner Admin-এর জন্য আলাদা নিরাপদ প্রবেশপথ ব্যবহার করুন।</p>
+          <Link href="/admin/login" className="btn btn-outline btn-primary btn-sm mt-3 w-full rounded-full">
+            Owner Admin Login
+          </Link>
+        </div>
+
         <p className="text-center text-sm mt-6">
           New to SebaBondhu?{" "}
           <Link href="/register" className="text-primary font-bold hover:underline">
