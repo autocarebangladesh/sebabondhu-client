@@ -15,11 +15,14 @@ export async function POST(req){try{
  if((latitude===null)!==(longitude===null)||(latitude!==null&&(!Number.isFinite(latitude)||latitude < -90||latitude > 90))||(longitude!==null&&(!Number.isFinite(longitude)||longitude < -180||longitude > 180)))return NextResponse.json({error:"ম্যাপের অবস্থান সঠিক নয়।"},{status:400});
  const publicContactConsent=b.public_contact_consent===true;
  if(clean(b.phone,20).replace(/[^+\\d]/g,"")&&!publicContactConsent)return NextResponse.json({error:"ফোন নম্বর প্রকাশ করতে মালিক/প্রতিষ্ঠানের অনুমতি নিশ্চিত করুন।"} ,{status:400});
+ const priceAmount=b.price_amount===""||b.price_amount==null?null:Number(b.price_amount),priceUnit=clean(b.price_unit,20)||null;
+ if(priceAmount!==null&&(!Number.isFinite(priceAmount)||priceAmount<0))return NextResponse.json({error:"দাম সঠিকভাবে লিখুন।"},{status:400});
+ if(priceUnit&&!["total","monthly","daily","hourly","negotiable"].includes(priceUnit))return NextResponse.json({error:"দামের ধরন সঠিক নয়।"},{status:400});
  const maps=clean(b.google_maps_url,1000);
  if(maps&&!validMapsUrl(maps))return NextResponse.json({error:"Google Maps-এর বৈধ HTTPS লিংক দিন।"},{status:400});
  const districts=await db("districts?select=id&id=eq."+district_id+"&is_active=eq.true");
  if(!districts.length)return NextResponse.json({error:"জেলা নির্বাচন সঠিক হয়নি।"},{status:400});
- const row={name,category,district_id,upazila:clean(b.upazila,100)||null,union_name:clean(b.union_name,100)||null,village_or_area:clean(b.village_or_area,120)||null,address:clean(b.address,500)||null,phone:clean(b.phone,20).replace(/[^+\d]/g,"")||null,public_contact_consent:publicContactConsent,latitude,longitude,google_maps_url:maps||null,description:clean(b.description,1000)||null,source_name:"জনসাধারণের জমা",verification_status:"pending",is_active:true,created_by:"public-submission"};
+ const row={name,category,district_id,upazila:clean(b.upazila,100)||null,union_name:clean(b.union_name,100)||null,village_or_area:clean(b.village_or_area,120)||null,address:clean(b.address,500)||null,phone:clean(b.phone,20).replace(/[^+\d]/g,"")||null,public_contact_consent:publicContactConsent,price_amount:priceAmount,price_unit:priceUnit,latitude,longitude,google_maps_url:maps||null,description:clean(b.description,1000)||null,source_name:"জনসাধারণের জমা",verification_status:"pending",is_active:true,created_by:"public-submission"};
  const saved=await db("local_places",{method:"POST",body:JSON.stringify(row)});
  return NextResponse.json({message:"তথ্য জমা হয়েছে। Admin যাচাই করার পরই সবার জন্য প্রকাশ হবে।",id:saved?.[0]?.id},{status:201});
  }catch(e){return NextResponse.json({error:e.message||"তথ্য জমা দেওয়া যায়নি"},{status:503});}}
