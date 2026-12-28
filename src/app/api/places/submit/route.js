@@ -19,7 +19,7 @@ export async function POST(req){try{
  if(maps&&!validMapsUrl(maps))return NextResponse.json({error:"Google Maps-এর বৈধ HTTPS লিংক দিন।"},{status:400});
  const districts=await db("districts?select=id&id=eq."+district_id+"&is_active=eq.true");
  if(!districts.length)return NextResponse.json({error:"জেলা নির্বাচন সঠিক হয়নি।"},{status:400});
- const row={name,category,district_id,upazila:clean(b.upazila,100)||null,union_name:clean(b.union_name,100)||null,village_or_area:clean(b.village_or_area,120)||null,address:clean(b.address,500)||null,phone:clean(b.phone,20).replace(/[^+\d]/g,"")||null,latitude,longitude,google_maps_url:maps||null,description:clean(b.description,1000)||null,source_name:"জনসাধারণের জমা",verification_status:"pending",is_active:true,created_by:"public-submission"};
+ const row={name,category,district_id,upazila:clean(b.upazila,100)||null,union_name:clean(b.union_name,100)||null,village_or_area:clean(b.village_or_area,120)||null,address:clean(b.address,500)||null,phone:clean(b.phone,20).replace(/[^+\d]/g,"")||null,public_contact_consent:publicContactConsent,latitude,longitude,google_maps_url:maps||null,description:clean(b.description,1000)||null,source_name:"জনসাধারণের জমা",verification_status:"pending",is_active:true,created_by:"public-submission"};
  const saved=await db("local_places",{method:"POST",body:JSON.stringify(row)});
  return NextResponse.json({message:"তথ্য জমা হয়েছে। Admin যাচাই করার পরই সবার জন্য প্রকাশ হবে।",id:saved?.[0]?.id},{status:201});
  }catch(e){return NextResponse.json({error:e.message||"তথ্য জমা দেওয়া যায়নি"},{status:503});}}
