@@ -9,7 +9,7 @@ async function db(path){const key=process.env.SUPABASE_SECRET_KEY || process.env
 export async function GET(req){try{
  if(!(await consumePublicRateLimit(req,"places:read","",120,60)))return NextResponse.json({error:"অনেক বেশি অনুরোধ করা হয়েছে। এক মিনিট পরে চেষ্টা করুন।"},{status:429});
  const p=new URL(req.url).searchParams;
- let path="local_places?select=id,name,category,district_id,upazila,union_name,village_or_area,address,phone,alternate_phone,latitude,longitude,google_maps_url,opening_hours,description,last_verified_at,districts(district_name)&verification_status=eq.verified&is_active=eq.true&order=name&limit=500";
+ let path="local_places?select=id,name,category,district_id,upazila,union_name,village_or_area,address,phone,public_contact_consent,alternate_phone,latitude,longitude,google_maps_url,opening_hours,description,last_verified_at,districts(district_name)&verification_status=eq.verified&is_active=eq.true&order=name&limit=500";
  const district=p.get("district_id"),category=p.get("category"),upazila=p.get("upazila"),unionName=p.get("union_name"),village=p.get("village_or_area"),q=p.get("q");
  const lat=p.has("lat")?Number(p.get("lat")):null,lon=p.has("lon")?Number(p.get("lon")):null;
  if((lat!==null&&(!Number.isFinite(lat)||lat < -90||lat > 90))||(lon!==null&&(!Number.isFinite(lon)||lon < -180||lon > 180))||(lat!==null)!==(lon!==null))return NextResponse.json({error:"অবস্থানের তথ্য সঠিক নয়।"},{status:400});
@@ -35,5 +35,6 @@ export async function GET(req){try{
    return {...x,distance_km:6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))};
   }).filter(x=>x&&x.distance_km<=30).sort((a,b)=>a.distance_km-b.distance_km).slice(0,200);
  }
+ items=items.map(x=>({...x,phone:x.public_contact_consent?x.phone:null}));
  return NextResponse.json({items,districts});
  }catch(e){return NextResponse.json({error:e.message},{status:503});}}
