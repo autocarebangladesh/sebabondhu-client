@@ -143,7 +143,7 @@ export default function BangladeshLocationFields({ districts = [], value = {}, o
       <button type="button" onClick={useCurrentLocation} disabled={locating} className="min-h-11 w-full rounded-lg bg-violet-700 px-4 py-2 font-semibold text-white disabled:opacity-60">
         {locating ? "অবস্থান খোঁজা হচ্ছে..." : "📍 আমার বর্তমান অবস্থান ব্যবহার করুন"}
       </button>
-      {locationMessage ? <p role="status" aria-live="polite" className="mt-2 text-sm text-slate-700">{locationMessage}</p> : <p className="mt-2 text-xs text-slate-600">বাটনে চাপলে ব্রাউজার GPS অনুমতি চাইবে। পাওয়া তথ্য আনুমানিক হতে পারে—জমা দেওয়ার আগে যাচাই করুন।</p>}
+      {locationMessage ? <p role="status" aria-live="polite" className="mt-2 text-sm text-slate-700">{locationMessage}</p> : <p className="mt-2 text-xs text-slate-600">বাটনে চাপলে ব্রাউজার GPS অনুমতি চাইবে। এলাকার নাম খুঁজতে স্থানাঙ্ক OpenStreetMap-এ পাঠানো হবে। ফল আনুমানিক হতে পারে—জমা দেওয়ার আগে যাচাই করুন।</p>}
     </div>
 
     <SearchPicker label="জেলা" placeholder="জেলার নাম লিখে খুঁজুন..." value={value.district_id || ""} options={districtOptions} required={required} onSelect={option => set("district_id", option?.value || "")} />
