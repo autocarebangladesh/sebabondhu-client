@@ -35,6 +35,6 @@ export async function GET(req){try{
    return {...x,distance_km:6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))};
   }).filter(x=>x&&x.distance_km<=30).sort((a,b)=>a.distance_km-b.distance_km).slice(0,200);
  }
- items=items.map(x=>({...x,phone:x.public_contact_consent?x.phone:null}));
+ items=items.map(x=>({...x,phone:x.public_contact_consent?x.phone:null,alternate_phone:x.public_contact_consent?x.alternate_phone:null}));
  return NextResponse.json({items,districts});
  }catch(e){return NextResponse.json({error:e.message},{status:503});}}
