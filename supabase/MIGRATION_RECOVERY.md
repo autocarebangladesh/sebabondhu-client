@@ -1,10 +1,10 @@
 # SebaBondhu Supabase migration recovery
 
-This file records a migration-source mismatch found during the 2026-12-27 audit. It is intentionally documentation-only: do not replay or fabricate historical migrations against the live database.
+This file records a migration-source mismatch found during the 2026-12-27 audit and refreshed against the connected live project on 2026-12-28. It is intentionally documentation-only: do not replay or fabricate historical migrations against the live database.
 
-## Live migration ledger
+## Current live migration ledger (checked 2026-12-28)
 
-The connected Supabase project reports these applied migrations:
+The connected Supabase project `udirqzemmlqivsgsvlsf` is active and reports these 19 applied migrations:
 
 - 20261225230416 `add_rural_labor_marketplace_v1`
 - 20261225231901 `add_representative_email_access`
@@ -23,12 +23,21 @@ The connected Supabase project reports these applied migrations:
 - 20261226183032 `emergency_directory`
 - 20261226183036 `nationwide_local_places`
 - 20261227110353 `public_api_rate_limits_v1`
+- 20261227131453 `atomic_labor_application_acceptance`
+- 20261227140227 `public_verified_emergency_directory_read`
 
 ## Recovery status
 
-At the audit time, the repository did not contain the original SQL source for 14 of the 16 historical ledger entries. It contained several SQL files whose version/name did not match the live ledger (promotion posts, shop directory, atomic company worker assignment, emergency directory, and nationwide local places).
+At the 2026-12-27 audit time, the repository did not contain the original SQL source for 14 of the 16 historical ledger entries. Several SQL files had version/name mismatches with the live ledger (promotion posts, shop directory, atomic company worker assignment, emergency directory, and nationwide local places).
 
-The new rate-limit migration is recorded in this repository with the exact live ledger version: `20261227110353_public_api_rate_limits_v1.sql`.
+The rate-limit migration is present with its exact live ledger version:
+`20261227110353_public_api_rate_limits_v1.sql`.
+
+During the 2026-12-28 refresh, the live ledger showed two additional applied migrations:
+- `20261227131453_atomic_labor_application_acceptance`
+- `20261227140227_public_verified_emergency_directory_read`
+
+Their canonical exact-version SQL paths were not found during this check. This is a source-recovery gap, not evidence that the migrations are unapplied. The live schema and policies must be treated as authoritative until original SQL is recovered or a reviewed baseline is prepared.
 
 ## Safe recovery procedure
 
