@@ -87,6 +87,9 @@ begin
     v_group := 'transport_agriculture';
   elsif coalesce(v_category, '') ilike '%শ্রমিক%' then
     v_group := 'labor';
+  elsif coalesce(v_category, '') ilike '%কম্পিউটার%' or coalesce(v_category, '') ilike '%মোবাইল%'
+     or coalesce(v_category, '') ilike '%ইভেন্ট%' or coalesce(v_category, '') ilike '%অন্যান্য%' then
+    v_group := 'other';
   else
     v_group := 'household';
   end if;
