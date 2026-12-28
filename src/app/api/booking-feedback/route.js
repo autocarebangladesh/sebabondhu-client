@@ -24,7 +24,7 @@ async function db(path, options = {}) {
   if (!response.ok) throw new Error(data?.message || "ডেটাবেজ অনুরোধ ব্যর্থ হয়েছে।");
   return data;
 }
-const phone = value => String(value || "").replace(/\\D/g, "").replace(/^880/, "0");
+const phone = value => String(value || "").replace(/\D/g, "").replace(/^880/, "0");
 
 export async function POST(req) {
   try {
@@ -35,7 +35,7 @@ export async function POST(req) {
     const code = String(body.booking_code || "").trim().toUpperCase();
     const mobile = phone(body.phone);
     const confirmationCode = String(body.confirmation_code || "").trim();
-    if (!/^SB-[A-Z0-9]{10}$/.test(code) || !/^01\\d{9}$/.test(mobile) || !/^\\d{8}$/.test(confirmationCode)) {
+    if (!/^SB-[A-Z0-9]{10}$/.test(code) || !/^01\d{9}$/.test(mobile) || !/^\d{8}$/.test(confirmationCode)) {
       return NextResponse.json({ error: "বুকিং কোড, মোবাইল নম্বর ও ৮ সংখ্যার গোপন কোড দিন।" }, { status: 400 });
     }
     if (!(await consumePublicRateLimit(req, "booking-feedback:phone", mobile, 5, 3600))) {
