@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { consumePublicRateLimit } from "@/lib/public-rate-limit";
 const URL="https://udirqzemmlqivsgsvlsf.supabase.co";
-const CATEGORIES=new Set(["hospital","clinic","pharmacy","police","fire_service","ambulance","bus_station","rail_station","launch_terminal","hotel","restaurant","market","shop","school","college","university","government_office","bank","post_office","garage","electrician","plumber","mechanic","transport","agriculture","other","agriculture_office","fertilizer_seed_shop","farm_equipment_rental","agricultural_worker","madrasa","technical_training","coaching_center"]);
+const CATEGORIES=new Set(["hospital","clinic","pharmacy","police","fire_service","ambulance","bus_station","rail_station","launch_terminal","hotel","restaurant","market","shop","school","college","university","government_office","bank","post_office","garage","electrician","plumber","mechanic","transport","agriculture","other","agriculture_office","fertilizer_seed_shop","farm_equipment_rental","agricultural_worker","madrasa","technical_training","coaching_center","house_rent","land_sale","property_sale","shop_rent","office_rent","hostel_mess","vehicle_rental","tutor"]);
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const clean=(v,max)=>String(v??"").trim().slice(0,max);
 function validMapsUrl(value){try{const u=new URL(value);return u.protocol==="https:"&&(u.hostname==="maps.google.com"||(u.hostname==="www.google.com"&&u.pathname.startsWith("/maps")));}catch{return false;}}
