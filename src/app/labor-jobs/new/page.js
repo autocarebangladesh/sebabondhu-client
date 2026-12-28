@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { laborRequest } from "@/lib/labor-api";
+import BangladeshLocationFields from "@/components/BangladeshLocationFields";
 const initial={customer_name:"",customer_phone:"",district_id:"",upazila:"",union_name:"",village:"",exact_location:"",worker_type:"daily_laborer",work_title:"",work_details:"",worker_count:"1",wage_amount:"",work_date:"",expected_days:""};
 export default function NewLaborJobPage(){
  const [form,setForm]=useState(initial),[districts,setDistricts]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState(""),[result,setResult]=useState(null);
@@ -15,10 +16,7 @@ export default function NewLaborJobPage(){
  <label className="form-control sm:col-span-2"><span className="label-text mb-2">কাজের শিরোনাম *</span><input name="work_title" value={form.work_title} onChange={change} className="input input-bordered" required minLength={5} placeholder="যেমন: জমিতে ধান কাটার জন্য ৫ জন শ্রমিক প্রয়োজন"/></label>
  <label className="form-control"><span className="label-text mb-2">কাজের ধরন *</span><select name="worker_type" value={form.worker_type} onChange={change} className="select select-bordered"><option value="daily_laborer">সাধারণ দিনমজুর</option><option value="agricultural_worker">কৃষিশ্রমিক</option><option value="construction_worker">নির্মাণশ্রমিক</option></select></label>
  <label className="form-control"><span className="label-text mb-2">কতজন শ্রমিক প্রয়োজন? *</span><input name="worker_count" value={form.worker_count} onChange={change} className="input input-bordered" type="number" min="1" max="500" required/></label>
- <label className="form-control"><span className="label-text mb-2">জেলা *</span><select name="district_id" value={form.district_id} onChange={change} className="select select-bordered" required><option value="">জেলা নির্বাচন</option>{districts.map(d=><option key={d.id} value={d.id}>{d.district_name}</option>)}</select></label>
- <label className="form-control"><span className="label-text mb-2">উপজেলা *</span><input name="upazila" value={form.upazila} onChange={change} className="input input-bordered" required/></label>
- <label className="form-control"><span className="label-text mb-2">ইউনিয়ন / ওয়ার্ড</span><input name="union_name" value={form.union_name} onChange={change} className="input input-bordered"/></label>
- <label className="form-control"><span className="label-text mb-2">গ্রাম / মহল্লা</span><input name="village" value={form.village} onChange={change} className="input input-bordered"/></label>
+ <div className="sm:col-span-2"><BangladeshLocationFields districts={districts} value={form} onChange={setForm} required /></div>
  <label className="form-control"><span className="label-text mb-2">কাজের তারিখ *</span><input name="work_date" value={form.work_date} onChange={change} className="input input-bordered" type="date" required min={new Date().toISOString().slice(0,10)}/></label>
  <label className="form-control"><span className="label-text mb-2">কত দিনের কাজ?</span><input name="expected_days" value={form.expected_days} onChange={change} className="input input-bordered" type="number" min="1" max="365" placeholder="দিন"/></label>
  <label className="form-control"><span className="label-text mb-2">মজুরি (প্রতি শ্রমিক/দিন, ৳)</span><input name="wage_amount" value={form.wage_amount} onChange={change} className="input input-bordered" type="number" min="0" placeholder="যেমন ৬০০"/></label>
