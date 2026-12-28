@@ -1,5 +1,5 @@
 const SUPABASE_URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_u-AiA_-TCqzVYX9-9HbvTA_IfGSBcYq";
+export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_u-AiA_-TCqzVYX9-9HbvTA_IfGSBcYq";
 
 export async function laborRequest(payload) {
   const response = await fetch(SUPABASE_URL + "/functions/v1/labor-marketplace", {
