@@ -1,6 +1,6 @@
 import Link from "next/link";
 import DataTransparencyNotice from "@/components/DataTransparencyNotice";
-import { ArrowRight, Users, MapPin, Sprout, HardHat, Wrench, Truck, ShieldCheck, Headset, HandCoins, ClipboardList, Home, Zap, Snowflake, CarFront, Paintbrush, Tractor, Store, HeartPulse } from "lucide-react";
+import { ArrowRight, Users, MapPin, Sprout, HardHat, Wrench, Truck, ShieldCheck, Headset, HandCoins, ClipboardList, Home, Zap, Snowflake, CarFront, Paintbrush, Tractor, Store, HeartPulse, Search } from "lucide-react";
 
 const actions = [
   { href: "/emergency", icon: HeartPulse, title: "জরুরি সহায়তা", desc: "হাসপাতাল, থানা, রক্তদাতা ও হটলাইন", tone: "bg-rose-50 text-rose-700" },
@@ -40,6 +40,11 @@ export default function HomePage() {
           </div>
           <h2 className="mt-7 text-2xl font-extrabold leading-snug sm:text-4xl">আপনার প্রয়োজন,<br/><span className="text-emerald-200">আপনার জেলায়।</span></h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-white/80 sm:text-base">বাড়ির কাজ, মেরামত, কৃষিকাজ বা শ্রমিক—সহজে প্রয়োজন জানান। অনলাইনে না পারলে প্রতিনিধি সাহায্য করবেন।</p>
+          <form action="/places" method="get" className="mt-5 flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-lg sm:flex-row">
+            <label className="flex min-h-12 flex-1 items-center gap-3 px-3 text-slate-700"><Search size={20} className="shrink-0 text-emerald-700"/><input name="q" type="search" aria-label="এলাকা, প্রতিষ্ঠান বা সেবা খুঁজুন" placeholder="এলাকা, হাসপাতাল, বাজার, স্কুল বা সেবা লিখুন..." className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500" /></label>
+            <button type="submit" className="min-h-12 rounded-xl bg-emerald-700 px-6 font-bold text-white transition hover:bg-emerald-800">খুঁজুন <ArrowRight size={16} className="ml-1 inline"/></button>
+          </form>
+          <p className="mt-2 text-xs text-white/70">নিজের এলাকার নাম বা প্রয়োজনীয় প্রতিষ্ঠানের নাম লিখে খুঁজুন।</p>
           <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-white/90"><span className="rounded-full bg-white/10 px-3 py-2">নাম ও মোবাইল নম্বরই যথেষ্ট</span><span className="rounded-full bg-white/10 px-3 py-2">OTP প্রয়োজন নেই</span><span className="rounded-full bg-white/10 px-3 py-2">শ্রমিক নিবন্ধন ফ্রি</span></div>
         </div>
       </section>
@@ -60,7 +65,7 @@ export default function HomePage() {
         <div className="rounded-2xl border border-base-300 bg-base-100 p-5 sm:p-6"><div className="flex items-center gap-2 text-primary"><Headset size={22}/><span className="text-xs font-bold">সহজ সহায়তা</span></div><h2 className="mt-3 text-xl font-extrabold">অনলাইনে করতে পারছেন না?</h2><p className="mt-2 text-sm leading-6 text-base-content/65">এলাকার প্রতিনিধির মাধ্যমে ফোন বা সরাসরি কাজের তথ্য দেওয়া এবং শ্রমিক নিবন্ধন করা যাবে।</p><div className="mt-4 flex items-center gap-2 text-xs font-semibold text-primary"><ShieldCheck size={17}/> যাচাই শেষে কাজের ব্যবস্থা</div></div>
       </section>
       <div className="mx-auto max-w-5xl px-4 pb-4"><DataTransparencyNotice /></div>
-      <footer className="mx-auto max-w-5xl px-4 pb-4 text-center text-xs text-base-content/50">সেবাবন্ধু • আপনার প্রয়োজন, আপনার জেলায়।<span className="mx-2">·</span><Link href="/complaints/new" className="link link-primary">অভিযোগ জানান</Link></footer>
+      <footer className="mx-auto max-w-5xl px-4 pb-4 text-center text-xs text-base-content/50">সেবাবন্ধু • আপনার প্রয়োজন, আপনার জেলায়।<span className="mx-2">·</span><Link href="/complaints/new" className="link link-primary">অভিযোগ জানান</Link><span className="mx-2">·</span><Link href="/admin/login" className="link link-primary font-semibold">Admin Login</Link></footer>
     </main>
   );
 }
