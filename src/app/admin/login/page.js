@@ -5,11 +5,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
-const OWNER_EMAIL = "sastrading52@gmail.com";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState(OWNER_EMAIL);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -17,10 +16,6 @@ export default function AdminLoginPage() {
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
-    if (email.trim().toLowerCase() !== OWNER_EMAIL) {
-      setError("এই লগইন শুধু সেবাবন্ধুর Owner Admin-এর জন্য।");
-      return;
-    }
     setBusy(true);
     const { error: signInError } = await authClient.signIn.email({
       email: email.trim().toLowerCase(),
