@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { consumePublicRateLimit } from "@/lib/public-rate-limit";
-import { SUPABASE_PUBLISHABLE_KEY } from "@/lib/labor-api";
 const SUPABASE_URL="https://udirqzemmlqivsgsvlsf.supabase.co";
 const CATEGORIES=["hospital","clinic","pharmacy","police","fire_service","ambulance","bus_station","rail_station","launch_terminal","hotel","restaurant","market","shop","school","college","university","government_office","bank","post_office","garage","electrician","plumber","mechanic","transport","agriculture","other","agriculture_office","fertilizer_seed_shop","farm_equipment_rental","agricultural_worker","madrasa","technical_training","coaching_center","house_rent","land_sale","property_sale","shop_rent","office_rent","hostel_mess","vehicle_rental","tutor"];
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -33,7 +32,10 @@ export async function GET(req){try{
   for(const [key,value] of [["upazila",upazila],["union_name",unionName],["village_or_area",village]]){if(value){const v=filterText(value);shopPath+="&"+key+"=ilike.*"+encodeURIComponent(v)+"*";}}
   if(q){const term="*"+filterText(q,80)+"*";const fields=["shop_name","address","upazila","union_name","village_or_area","description","shop_category"];shopPath+="&or="+encodeURIComponent("("+fields.map(field=>field+".ilike."+term).join(",")+")");}
  }
- const jobsPromise=includeJobs?fetch(SUPABASE_URL+"/functions/v1/labor-marketplace",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action:"list_jobs",district_id:district||""}),cache:"no-store"}).then(async r=>{if(!r.ok)return [];const d=await r.json().catch(()=>({}));return Array.isArray(d.jobs)?d.jobs:[];}).catch(()=>[]):Promise.resolve([]);
+ const jobToday=new Date().toISOString().slice(0,10);
+ let jobPath="labor_job_requests?select=id,job_code,work_title,work_details,worker_type,worker_count,wage_amount,wage_basis,work_date,expected_days,upazila,union_name,village,districts(district_name)&status=in.(reviewing,workers_found)&work_date=gte."+jobToday+"&order=created_at.desc&limit=50";
+ if(district)jobPath+="&district_id=eq."+district;
+ const jobsPromise=includeJobs?db(jobPath).catch(()=>[]):Promise.resolve([]);
  const [rows,districts,shops,jobs]=await Promise.all([category==="labor_jobs"?Promise.resolve([]):db(path),db("districts?select=id,district_name&is_active=eq.true&order=district_name"),includeShops?db(shopPath):Promise.resolve([]),jobsPromise]);
  let items=rows;
  if(lat!==null&&lon!==null){
