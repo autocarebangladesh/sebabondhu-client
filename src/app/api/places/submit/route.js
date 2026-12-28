@@ -11,10 +11,10 @@ export async function POST(req){try{
  const name=clean(b.name,180),category=clean(b.category,60),district_id=clean(b.district_id,36);
  if(name.length<2||!CATEGORIES.has(category)||!UUID.test(district_id))return NextResponse.json({error:"প্রতিষ্ঠানের নাম, সঠিক ধরন ও জেলা নির্বাচন করুন।"},{status:400});
  const latitude=b.latitude===""||b.latitude==null?null:Number(b.latitude),longitude=b.longitude===""||b.longitude==null?null:Number(b.longitude);
- if((latitude!==null&&(!Number.isFinite(latitude)||latitude < -90||latitude > 90))||(longitude!==null&&(!Number.isFinite(longitude)||longitude < -180||longitude > 180)))return NextResponse.json({error:"ম্যাপের অবস্থান সঠিক নয়।"},{status:400});
+ if((latitude===null)!==(longitude===null)||(latitude!==null&&(!Number.isFinite(latitude)||latitude < -90||latitude > 90))||(longitude!==null&&(!Number.isFinite(longitude)||longitude < -180||longitude > 180)))return NextResponse.json({error:"ম্যাপের অবস্থান সঠিক নয়।"},{status:400});
  const maps=clean(b.google_maps_url,1000);
  if(maps&&!/^https:\/\/(maps\.google\.com|www\.google\.com\/maps)/i.test(maps))return NextResponse.json({error:"Google Maps-এর বৈধ HTTPS লিংক দিন।"},{status:400});
- const districts=await db("districts?select=id&id=eq."+district_id);
+ const districts=await db("districts?select=id&id=eq."+district_id+"&is_active=eq.true");
  if(!districts.length)return NextResponse.json({error:"জেলা নির্বাচন সঠিক হয়নি।"},{status:400});
  const row={name,category,district_id,upazila:clean(b.upazila,100)||null,union_name:clean(b.union_name,100)||null,village_or_area:clean(b.village_or_area,120)||null,address:clean(b.address,500)||null,phone:clean(b.phone,20).replace(/[^+\d]/g,"")||null,latitude,longitude,google_maps_url:maps||null,description:clean(b.description,1000)||null,source_name:"জনসাধারণের জমা",verification_status:"pending",is_active:true,created_by:"public-submission"};
  const saved=await db("local_places",{method:"POST",body:JSON.stringify(row)});
