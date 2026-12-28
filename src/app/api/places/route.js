@@ -34,7 +34,7 @@ export async function GET(req){try{
   if(q){const term="*"+filterText(q,80)+"*";const fields=["shop_name","address","upazila","union_name","village_or_area","description","shop_category"];shopPath+="&or="+encodeURIComponent("("+fields.map(field=>field+".ilike."+term).join(",")+")");}
  }
  const jobsPromise=includeJobs?fetch(SUPABASE_URL+"/functions/v1/labor-marketplace",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action:"list_jobs",district_id:district||""}),cache:"no-store"}).then(async r=>{if(!r.ok)return [];const d=await r.json().catch(()=>({}));return Array.isArray(d.jobs)?d.jobs:[];}).catch(()=>[]):Promise.resolve([]);
- const [rows,districts,shops,jobs]=await Promise.all([db(path),db("districts?select=id,district_name&is_active=eq.true&order=district_name"),includeShops?db(shopPath):Promise.resolve([]),jobsPromise]);
+ const [rows,districts,shops,jobs]=await Promise.all([category==="labor_jobs"?Promise.resolve([]):db(path),db("districts?select=id,district_name&is_active=eq.true&order=district_name"),includeShops?db(shopPath):Promise.resolve([]),jobsPromise]);
  let items=rows;
  if(lat!==null&&lon!==null){
   const rad=n=>n*Math.PI/180;
