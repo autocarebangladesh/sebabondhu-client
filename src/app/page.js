@@ -5,7 +5,9 @@ import { ArrowRight, Users, MapPin, Sprout, HardHat, Wrench, Truck, ShieldCheck,
 const actions = [
   { href: "/emergency", icon: HeartPulse, title: "জরুরি সহায়তা", desc: "হাসপাতাল, থানা, রক্তদাতা ও হটলাইন", tone: "bg-rose-50 text-rose-700" },
   { href: "/explore", icon: MapPin, title: "সারা বাংলাদেশ ঘুরে দেখুন", desc: "বিভাগ, জেলা, উপজেলা, ইউনিয়ন ও এলাকার তথ্য", tone: "bg-teal-50 text-teal-700" },
-  { href: "/community", icon: Users, title: "শিক্ষা ও নাগরিক সেবা", desc: "চাকরি, সরকারি অফিস, বাসা, আবহাওয়া ও নিরাপত্তা", tone: "bg-sky-50 text-sky-700" },
+  { href: "/community", icon: Users, title: "শিক্ষা ও নাগরিক সেবা", desc: "চাকরি, সরকারি অফিস, শিক্ষা ও নিরাপত্তা", tone: "bg-sky-50 text-sky-700" },
+  { href: "/housing", icon: Home, title: "বাসা, জমি ও ভাড়া", desc: "বাসা, মেস, জমি, দোকান ও অফিস ভাড়া", tone: "bg-orange-50 text-orange-700" },
+  { href: "/events", icon: ClipboardList, title: "স্থানীয় অনুষ্ঠান", desc: "এলাকার অনুষ্ঠান ও কমিউনিটি আয়োজন", tone: "bg-fuchsia-50 text-fuchsia-700" },
   { href: "/services/book", icon: Wrench, title: "সেবা বুকিং", desc: "মিস্ত্রি, ইলেকট্রিশিয়ান, প্লাম্বার", tone: "bg-emerald-50 text-emerald-700" },
   { href: "/shops", icon: Store, title: "এলাকার দোকান", desc: "নিজ জেলার দোকান খুঁজুন বা যোগ করুন", tone: "bg-lime-50 text-lime-700" },
   { href: "/places", icon: MapPin, title: "দেশের জায়গা ও সেবা", desc: "হাসপাতাল, বাজার, স্কুল, পরিবহন ও স্থানীয় তথ্য", tone: "bg-cyan-50 text-cyan-700" },
@@ -41,7 +43,7 @@ export default function HomePage() {
           <h2 className="mt-7 text-2xl font-extrabold leading-snug sm:text-4xl">আপনার প্রয়োজন,<br/><span className="text-emerald-200">আপনার জেলায়।</span></h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-white/80 sm:text-base">বাড়ির কাজ, মেরামত, কৃষিকাজ বা শ্রমিক—সহজে প্রয়োজন জানান। অনলাইনে না পারলে প্রতিনিধি সাহায্য করবেন।</p>
           <form action="/places" method="get" className="mt-5 flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-lg sm:flex-row">
-            <label className="flex min-h-12 flex-1 items-center gap-3 px-3 text-slate-700"><Search size={20} className="shrink-0 text-emerald-700"/><input name="q" type="search" aria-label="এলাকা, প্রতিষ্ঠান বা সেবা খুঁজুন" placeholder="এলাকা, হাসপাতাল, বাজার, স্কুল বা সেবা লিখুন..." className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500" /></label>
+            <label className="flex min-h-12 flex-1 items-center gap-3 px-3 text-slate-700"><Search size={20} className="shrink-0 text-emerald-700"/><input name="q" type="search" aria-label="এলাকা, প্রতিষ্ঠান বা সেবা খুঁজুন" placeholder="এলাকা, দোকান, বাসা ভাড়া, শ্রমিকের কাজ বা সেবা লিখুন..." className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500" /></label>
             <button type="submit" className="min-h-12 rounded-xl bg-emerald-700 px-6 font-bold text-white transition hover:bg-emerald-800">খুঁজুন <ArrowRight size={16} className="ml-1 inline"/></button>
           </form>
           <p className="mt-2 text-xs text-white/70">নিজের এলাকার নাম বা প্রয়োজনীয় প্রতিষ্ঠানের নাম লিখে খুঁজুন।</p>
