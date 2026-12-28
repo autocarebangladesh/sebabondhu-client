@@ -24,7 +24,14 @@ export async function GET(req){try{
   const minLon=Math.max(-180,lon-lonDelta),maxLon=Math.min(180,lon+lonDelta);
   path+="&and="+encodeURIComponent("(latitude.gte."+minLat+",latitude.lte."+maxLat+",longitude.gte."+minLon+",longitude.lte."+maxLon+")");
  }
- const [rows,districts]=await Promise.all([db(path),db("districts?select=id,district_name&is_active=eq.true&order=district_name")]);
+ const includeShops=(category===""||category==="shop")&&lat===null;
+ let shopPath="local_shops?select=id,shop_name,contact_phone,whatsapp_phone,district_id,upazila,union_name,village_or_area,address,shop_category,description,products_services,opening_hours,created_at,districts(district_name)&verification_status=eq.approved&is_active=eq.true&order=shop_name&limit=500";
+ if(includeShops){
+  if(district)shopPath+="&district_id=eq."+district;
+  for(const [key,value] of [["upazila",upazila],["union_name",unionName],["village_or_area",village]]){if(value){const v=filterText(value);shopPath+="&"+key+"=ilike.*"+encodeURIComponent(v)+"*";}}
+  if(q){const term="*"+filterText(q,80)+"*";const fields=["shop_name","address","upazila","union_name","village_or_area","description","shop_category"];shopPath+="&or="+encodeURIComponent("("+fields.map(field=>field+".ilike."+term).join(",")+")");}
+ }
+ const [rows,districts,shops]=await Promise.all([db(path),db("districts?select=id,district_name&is_active=eq.true&order=district_name"),includeShops?db(shopPath):Promise.resolve([])]);
  let items=rows;
  if(lat!==null&&lon!==null){
   const rad=n=>n*Math.PI/180;
@@ -36,5 +43,7 @@ export async function GET(req){try{
   }).filter(x=>x&&x.distance_km<=30).sort((a,b)=>a.distance_km-b.distance_km).slice(0,200);
  }
  items=items.map(x=>({...x,phone:x.public_contact_consent?x.phone:null,alternate_phone:x.public_contact_consent?x.alternate_phone:null}));
+ const shopItems=shops.map(s=>({id:s.id,name:s.shop_name,category:"shop",source_type:"shop",district_id:s.district_id,upazila:s.upazila,union_name:s.union_name,village_or_area:s.village_or_area,address:s.address,phone:s.contact_phone,alternate_phone:s.whatsapp_phone,public_contact_consent:true,price_amount:null,price_unit:null,latitude:null,longitude:null,google_maps_url:null,opening_hours:s.opening_hours,description:[s.description,s.products_services?.length?"পণ্য/সেবা: "+s.products_services.join(", "):""].filter(Boolean).join(" • "),last_verified_at:null,created_at:s.created_at,districts:s.districts}));
+ items=[...items,...shopItems].sort((a,b)=>a.name.localeCompare(b.name,"bn"));
  return NextResponse.json({items,districts});
  }catch(e){return NextResponse.json({error:e.message},{status:503});}}
