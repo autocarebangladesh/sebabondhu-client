@@ -5,8 +5,8 @@ import { consumePublicRateLimit } from "@/lib/public-rate-limit";
 export const runtime = "nodejs";
 const URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 const normalizePhone = (value) => {
-  const digits = String(value || "").replace(/\\D/g, "");
-  return /^8801\\d{9}$/.test(digits) ? "0" + digits.slice(3) : digits;
+  const digits = String(value || "").replace(/\D/g, "");
+  return /^8801\d{9}$/.test(digits) ? "0" + digits.slice(3) : digits;
 };
 
 async function db(path, options = {}) {
@@ -39,7 +39,7 @@ export async function POST(request) {
     const code = String(body.booking_code || "").trim().toUpperCase();
     const phone = normalizePhone(body.phone);
     const confirmationCode = String(body.confirmation_code || "").trim();
-    if (!/^SB-[A-Z0-9]{10}$/.test(code) || !/^01\\d{9}$/.test(phone) || !/^\\d{8}$/.test(confirmationCode)) {
+    if (!/^SB-[A-Z0-9]{10}$/.test(code) || !/^01\d{9}$/.test(phone) || !/^\d{8}$/.test(confirmationCode)) {
       return NextResponse.json({ error: "বুকিং আইডি, মোবাইল নম্বর ও ৮ সংখ্যার গোপন কোড সঠিকভাবে দিন।" }, { status: 400 });
     }
     if (!(await consumePublicRateLimit(request, "confirm-completion:phone", phone, 5, 3600))) {
