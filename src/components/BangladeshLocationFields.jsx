@@ -38,7 +38,7 @@ function SearchPicker({ label, placeholder, value, options, onSelect, disabled =
       autoComplete="off"
       onFocus={() => { setQuery(""); setOpen(true); }}
       onChange={event => { setQuery(event.target.value); setOpen(true); }}
-      onBlur={() => setTimeout(() => setOpen(false), 140)}
+      onBlur={() => { setOpen(false); setQuery(""); }}
       aria-label={label}
       aria-expanded={open}
     />
