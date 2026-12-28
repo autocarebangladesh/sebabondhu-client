@@ -16,7 +16,7 @@ export async function GET(req){try{
  if(district){if(!UUID.test(district))return NextResponse.json({error:"জেলার সঠিক পরিচিতি দিন।"},{status:400});path+="&district_id=eq."+district;}
  if(category){if(category!=="labor_jobs"&&!CATEGORIES.includes(category))return NextResponse.json({error:"সেবার ধরন সঠিক নয়।"},{status:400});if(category!=="labor_jobs")path+="&category=eq."+category;}
  for(const [key,value] of [["upazila",upazila],["union_name",unionName],["village_or_area",village]]){if(value){const v=filterText(value);if(!v)return NextResponse.json({error:"এলাকার নাম সঠিকভাবে লিখুন।"},{status:400});path+="&"+key+"=ilike.*"+encodeURIComponent(v)+"*";}}
- if(q){const v=filterText(q,80);if(!v)return NextResponse.json({error:"খোঁজার শব্দে অগ্রহণযোগ্য চিহ্ন আছে।"},{status:400});const term="*"+v+"*";const fields=["name","address","upazila","union_name","village_or_area","description","phone"];path+="&or="+encodeURIComponent("("+fields.map(field=>field+".ilike."+term).join(",")+")");}
+ if(q){const v=filterText(q,80);if(!v)return NextResponse.json({error:"খোঁজার শব্দে অগ্রহণযোগ্য চিহ্ন আছে।"},{status:400});const term="*"+v+"*";const fields=["name","address","upazila","union_name","village_or_area","description"];path+="&or="+encodeURIComponent("("+fields.map(field=>field+".ilike."+term).join(",")+")");}
  if(lat!==null&&lon!==null){
   const rad=n=>n*Math.PI/180;
   const latDelta=30/111,lonDelta=30/(111*Math.max(Math.cos(rad(lat)),0.1));
