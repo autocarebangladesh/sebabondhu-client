@@ -16,3 +16,17 @@ alter table public.local_places
  add column if not exists public_contact_consent boolean not null default false;
 comment on column public.local_places.public_contact_consent is
  'Explicit permission to display the submitted contact phone number publicly. False hides phone from public directory.';
+
+alter table public.local_places
+ add column if not exists price_amount numeric(14,2),
+ add column if not exists price_unit text;
+alter table public.local_places drop constraint if exists local_places_price_amount_check;
+alter table public.local_places add constraint local_places_price_amount_check
+ check (price_amount is null or price_amount >= 0);
+alter table public.local_places drop constraint if exists local_places_price_unit_check;
+alter table public.local_places add constraint local_places_price_unit_check
+ check (price_unit is null or price_unit in ('total','monthly','daily','hourly','negotiable'));
+comment on column public.local_places.price_amount is
+ 'Optional asking price for rental/property/service directory entries.';
+comment on column public.local_places.price_unit is
+ 'Optional price unit: total, monthly, daily, hourly, or negotiable.';
