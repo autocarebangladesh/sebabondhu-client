@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { consumePublicRateLimit } from "@/lib/public-rate-limit";
 const SUPABASE_URL="https://udirqzemmlqivsgsvlsf.supabase.co";
-const CATEGORIES=["hospital","clinic","pharmacy","police","fire_service","ambulance","bus_station","rail_station","launch_terminal","hotel","restaurant","market","shop","school","college","university","government_office","bank","post_office","garage","electrician","plumber","mechanic","transport","agriculture","other"];
+const CATEGORIES=["hospital","clinic","pharmacy","police","fire_service","ambulance","bus_station","rail_station","launch_terminal","hotel","restaurant","market","shop","school","college","university","government_office","bank","post_office","garage","electrician","plumber","mechanic","transport","agriculture","other","agriculture_office","fertilizer_seed_shop","farm_equipment_rental","agricultural_worker","madrasa","technical_training","coaching_center"];
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SAFE_TEXT=/^[\p{L}\p{N}\s.'’()-]+$/u;
 function filterText(value,max=100){const v=String(value||"").trim();return v.length<=max&&SAFE_TEXT.test(v)?v:null;}
@@ -11,10 +11,14 @@ export async function GET(req){try{
  const p=new URL(req.url).searchParams;
  let path="local_places?select=id,name,category,district_id,upazila,union_name,village_or_area,address,phone,alternate_phone,latitude,longitude,google_maps_url,opening_hours,description,last_verified_at,districts(district_name)&verification_status=eq.verified&is_active=eq.true&order=name&limit=500";
  const district=p.get("district_id"),category=p.get("category"),upazila=p.get("upazila"),unionName=p.get("union_name"),village=p.get("village_or_area"),q=p.get("q");
+ const lat=p.has("lat")?Number(p.get("lat")):null,lon=p.has("lon")?Number(p.get("lon")):null;
+ if((lat!==null&&(!Number.isFinite(lat)||lat < -90||lat > 90))||(lon!==null&&(!Number.isFinite(lon)||lon < -180||lon > 180))||(lat!==null)!==(lon!==null))return NextResponse.json({error:"অবস্থানের তথ্য সঠিক নয়।"},{status:400});
  if(district){if(!UUID.test(district))return NextResponse.json({error:"জেলার সঠিক পরিচিতি দিন।"},{status:400});path+="&district_id=eq."+district;}
  if(category){if(!CATEGORIES.includes(category))return NextResponse.json({error:"সেবার ধরন সঠিক নয়।"},{status:400});path+="&category=eq."+category;}
  for(const [key,value] of [["upazila",upazila],["union_name",unionName],["village_or_area",village]]){if(value){const v=filterText(value);if(!v)return NextResponse.json({error:"এলাকার নাম সঠিকভাবে লিখুন।"},{status:400});path+="&"+key+"=ilike.*"+encodeURIComponent(v)+"*";}}
  if(q){const v=filterText(q,80);if(!v)return NextResponse.json({error:"খোঁজার শব্দে অগ্রহণযোগ্য চিহ্ন আছে।"},{status:400});const term="*"+v+"*";const fields=["name","address","upazila","union_name","village_or_area","description","phone"];path+="&or="+encodeURIComponent("("+fields.map(field=>field+".ilike."+term).join(",")+")");}
- const [items,districts]=await Promise.all([db(path),db("districts?select=id,district_name&is_active=eq.true&order=district_name")]);
+ const [rows,districts]=await Promise.all([db(path),db("districts?select=id,district_name&is_active=eq.true&order=district_name")]);
+ let items=rows;
+ if(lat!==null&&lon!==null){const rad=n=>n*Math.PI/180;items=rows.map(x=>{const has=Number.isFinite(Number(x.latitude))&&Number.isFinite(Number(x.longitude));if(!has)return {...x,distance_km:null};const dLat=rad(Number(x.latitude)-lat),dLon=rad(Number(x.longitude)-lon),a=Math.sin(dLat/2)**2+Math.cos(rad(lat))*Math.cos(rad(Number(x.latitude)))*Math.sin(dLon/2)**2;return {...x,distance_km:6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))};}).filter(x=>x.distance_km===null||x.distance_km<=30).sort((a,b)=>(a.distance_km??9999)-(b.distance_km??9999));}
  return NextResponse.json({items,districts});
  }catch(e){return NextResponse.json({error:e.message},{status:503});}}
