@@ -19,6 +19,19 @@ export async function GET(req){try{
  if(q){const v=filterText(q,80);if(!v)return NextResponse.json({error:"খোঁজার শব্দে অগ্রহণযোগ্য চিহ্ন আছে।"},{status:400});const term="*"+v+"*";const fields=["name","address","upazila","union_name","village_or_area","description","phone"];path+="&or="+encodeURIComponent("("+fields.map(field=>field+".ilike."+term).join(",")+")");}
  const [rows,districts]=await Promise.all([db(path),db("districts?select=id,district_name&is_active=eq.true&order=district_name")]);
  let items=rows;
- if(lat!==null&&lon!==null){const rad=n=>n*Math.PI/180;items=rows.map(x=>{const has=Number.isFinite(Number(x.latitude))&&Number.isFinite(Number(x.longitude));if(!has)return {...x,distance_km:null};const dLat=rad(Number(x.latitude)-lat),dLon=rad(Number(x.longitude)-lon),a=Math.sin(dLat/2)**2+Math.cos(rad(lat))*Math.cos(rad(Number(x.latitude)))*Math.sin(dLon/2)**2;return {...x,distance_km:6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))};}).filter(x=>x.distance_km===null||x.distance_km<=30).sort((a,b)=>(a.distance_km??9999)-(b.distance_km??9999));}
+ if(lat!==null&&lon!==null){
+  const rad=n=>n*Math.PI/180;
+  const latDelta=30/111,lonDelta=30/(111*Math.max(Math.cos(rad(lat)),0.1));
+  const minLat=Math.max(-90,lat-latDelta),maxLat=Math.min(90,lat+latDelta);
+  const minLon=Math.max(-180,lon-lonDelta),maxLon=Math.min(180,lon+lonDelta);
+  path+="&and="+encodeURIComponent("(latitude.gte."+minLat+",latitude.lte."+maxLat+",longitude.gte."+minLon+",longitude.lte."+maxLon+")");
+  const nearbyRows=await db(path);
+  items=nearbyRows.map(x=>{
+   const has=x.latitude!==null&&x.longitude!==null&&Number.isFinite(Number(x.latitude))&&Number.isFinite(Number(x.longitude));
+   if(!has)return null;
+   const dLat=rad(Number(x.latitude)-lat),dLon=rad(Number(x.longitude)-lon),a=Math.sin(dLat/2)**2+Math.cos(rad(lat))*Math.cos(rad(Number(x.latitude)))*Math.sin(dLon/2)**2;
+   return {...x,distance_km:6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))};
+  }).filter(x=>x&&x.distance_km<=30).sort((a,b)=>a.distance_km-b.distance_km).slice(0,200);
+ }
  return NextResponse.json({items,districts});
  }catch(e){return NextResponse.json({error:e.message},{status:503});}}
