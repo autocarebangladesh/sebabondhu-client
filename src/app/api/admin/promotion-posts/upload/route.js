@@ -19,7 +19,7 @@ export async function POST(req) {
     return NextResponse.json({ error: "Owner Admin অনুমতি প্রয়োজন।" }, { status: 403 });
   }
 
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!key) {
     return NextResponse.json({ error: "সার্ভার সেটআপ অসম্পূর্ণ।" }, { status: 503 });
   }
@@ -48,7 +48,7 @@ export async function POST(req) {
       method: "POST",
       headers: {
         apikey: key,
-        Authorization: `Bearer ${key}`,
+        ...(process.env.SUPABASE_SECRET_KEY ? {} : { Authorization: `Bearer ${key}` }),
         "Content-Type": file.type,
         "Cache-Control": "public, max-age=31536000, immutable",
         "x-upsert": "false",

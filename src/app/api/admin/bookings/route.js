@@ -4,9 +4,9 @@ const ADMIN_EMAIL = "sastrading52@gmail.com";
 const SUPABASE_URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 async function admin(req) { const user = await getAuthenticatedUser(req); return user?.email?.toLowerCase() === ADMIN_EMAIL ? user : null; }
 async function db(path, options = {}) {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured on the server.");
-  const response = await fetch(SUPABASE_URL + "/rest/v1/" + path, { ...options, cache: "no-store", headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Prefer: "return=representation", ...(options.headers || {}) } });
+  const response = await fetch(SUPABASE_URL + "/rest/v1/" + path, { ...options, cache: "no-store", headers: { apikey: key, ...(process.env.SUPABASE_SECRET_KEY ? {} : { Authorization: "Bearer " + key }), "Content-Type": "application/json", Prefer: "return=representation", ...(options.headers || {}) } });
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new Error(data?.message || "ডেটাবেজে সমস্যা হয়েছে।");
   return data;

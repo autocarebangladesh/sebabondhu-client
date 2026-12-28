@@ -3,11 +3,11 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { getAuthenticatedUser } from "@/lib/auth";
 const URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 async function db(path, options = {}) {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!key) throw new Error("সার্ভার সেটআপ অসম্পূর্ণ।");
   const response = await fetch(URL + "/rest/v1/" + path, {
     ...options, cache: "no-store",
-    headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Prefer: "return=representation", ...(options.headers || {}) },
+    headers: { apikey: key, ...(process.env.SUPABASE_SECRET_KEY ? {} : { Authorization: "Bearer " + key }), "Content-Type": "application/json", Prefer: "return=representation", ...(options.headers || {}) },
   });
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new Error(data?.message || "ডেটাবেজ অনুরোধ ব্যর্থ হয়েছে।");

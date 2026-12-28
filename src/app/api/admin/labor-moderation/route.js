@@ -10,14 +10,14 @@ async function requireAdmin(req) {
 }
 
 async function supabase(path, options = {}) {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured on the server.");
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     ...options,
     cache: "no-store",
     headers: {
       apikey: key,
-      Authorization: `Bearer ${key}`,
+      ...(process.env.SUPABASE_SECRET_KEY ? {} : { Authorization: `Bearer ${key}` }),
       "Content-Type": "application/json",
       Prefer: "return=representation",
       ...options.headers,

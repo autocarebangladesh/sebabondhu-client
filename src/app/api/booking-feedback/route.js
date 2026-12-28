@@ -2,9 +2,11 @@ import { NextResponse } from "next/server";
 import { consumePublicRateLimit } from "@/lib/public-rate-limit";
 const URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 async function db(path, options = {}) {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  const legacyServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = secretKey || legacyServiceRoleKey;
   if (!key) throw new Error("সার্ভার সেটআপ অসম্পূর্ণ।");
-  const r = await fetch(URL + "/rest/v1/" + path, { ...options, cache: "no-store", headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Prefer: "return=representation", ...(options.headers || {}) } });
+  const r = await fetch(URL + "/rest/v1/" + path, { ...options, cache: "no-store", headers: { apikey: key, ...(secretKey ? {} : { Authorization: "Bearer " + legacyServiceRoleKey }), "Content-Type": "application/json", Prefer: "return=representation", ...(options.headers || {}) } });
   const d = await r.json().catch(() => null);
   if (!r.ok) throw new Error(d?.message || "ডেটাবেজ অনুরোধ ব্যর্থ হয়েছে।");
   return d;
