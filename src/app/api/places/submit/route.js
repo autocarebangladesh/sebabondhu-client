@@ -13,6 +13,8 @@ export async function POST(req){try{
  if(name.length<2||!CATEGORIES.has(category)||!UUID.test(district_id))return NextResponse.json({error:"প্রতিষ্ঠানের নাম, সঠিক ধরন ও জেলা নির্বাচন করুন।"},{status:400});
  const latitude=b.latitude===""||b.latitude==null?null:Number(b.latitude),longitude=b.longitude===""||b.longitude==null?null:Number(b.longitude);
  if((latitude===null)!==(longitude===null)||(latitude!==null&&(!Number.isFinite(latitude)||latitude < -90||latitude > 90))||(longitude!==null&&(!Number.isFinite(longitude)||longitude < -180||longitude > 180)))return NextResponse.json({error:"ম্যাপের অবস্থান সঠিক নয়।"},{status:400});
+ const publicContactConsent=b.public_contact_consent===true;
+ if(clean(b.phone,20).replace(/[^+\\d]/g,"")&&!publicContactConsent)return NextResponse.json({error:"ফোন নম্বর প্রকাশ করতে মালিক/প্রতিষ্ঠানের অনুমতি নিশ্চিত করুন।"} ,{status:400});
  const maps=clean(b.google_maps_url,1000);
  if(maps&&!validMapsUrl(maps))return NextResponse.json({error:"Google Maps-এর বৈধ HTTPS লিংক দিন।"},{status:400});
  const districts=await db("districts?select=id&id=eq."+district_id+"&is_active=eq.true");
