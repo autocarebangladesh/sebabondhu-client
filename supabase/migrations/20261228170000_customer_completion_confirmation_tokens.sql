@@ -43,7 +43,7 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'not_found');
   end if;
 
-  v_digits := regexp_replace(coalesce(v_booking.customer_phone, ''), '\D', '', 'g');
+  v_digits := regexp_replace(coalesce(v_booking.customer_phone, ''), '[^0-9]', '', 'g');
   if v_digits like '8801%' then
     v_digits := '0' || substr(v_digits, 4);
   end if;
