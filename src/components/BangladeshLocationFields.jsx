@@ -38,7 +38,7 @@ function SearchPicker({ label, placeholder, value, options, onSelect, disabled =
       autoComplete="off"
       onFocus={() => { setQuery(""); setOpen(true); }}
       onChange={event => { setQuery(event.target.value); setOpen(true); }}
-      onBlur={() => { setOpen(false); setQuery(""); }}
+      onBlur={() => { window.setTimeout(() => { setOpen(false); setQuery(""); }, 180); }}
       aria-label={label}
       aria-expanded={open}
     />
@@ -47,7 +47,7 @@ function SearchPicker({ label, placeholder, value, options, onSelect, disabled =
         type="button"
         key={option.value}
         className="block min-h-11 w-full rounded-lg px-3 py-3 text-left text-sm text-slate-900 hover:bg-violet-50 focus:bg-violet-50"
-        onMouseDown={event => event.preventDefault()} onTouchStart={event => event.preventDefault()}
+        onMouseDown={event => event.preventDefault()}
         onClick={() => { onSelect(option); setQuery(""); setOpen(false); }}
       >{option.label}{option.alt ? <span className="ml-2 text-xs text-base-content/50">{option.alt}</span> : null}</button>) : <p className="px-3 py-3 text-sm text-base-content/60">{emptyText}</p>}
     </div>}
