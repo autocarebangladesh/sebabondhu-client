@@ -11,7 +11,17 @@ function parseCSV(source){
 }
 const norm=s=>String(s||"").toLocaleLowerCase("en").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]/gu,"");
 function pick(row,...names){const keys=Object.keys(row);for(const n of names){const key=keys.find(k=>norm(k)===norm(n));if(key&&row[key])return String(row[key]).trim();}return "";}
-function categoryFor(type){const t=norm(type);if(t.includes("hospital"))return "hospital";if(t.includes("clinic")||t.includes("dispensary"))return "clinic";if(t.includes("pharmacy")||t.includes("drug"))return "pharmacy";return "other";}
+function categoryFor(type){const t=norm(type);if(t.includes("hospital")||t.includes("healthcomplex")||t.includes("medicalcollege"))return "hospital";if(t.includes("clinic")||t.includes("dispensary")||t.includes("healthsubcenter")||t.includes("communityclinic"))return "clinic";if(t.includes("pharmacy")||t.includes("drug"))return "pharmacy";return "other";}
+const districtBn={
+barguna:"বরগুনা",barisal:"বরিশাল",barishal:"বরিশাল",bhola:"ভোলা",jhalokati:"ঝালকাঠি",patuakhali:"পটুয়াখালী",pirojpur:"পিরোজপুর",
+bandarban:"বান্দরবান",brahmanbaria:"ব্রাহ্মণবাড়িয়া",chandpur:"চাঁদপুর",chittagong:"চট্টগ্রাম",chattogram:"চট্টগ্রাম",comilla:"কুমিল্লা",cumilla:"কুমিল্লা","coxs bazar":"কক্সবাজার",coxs:"কক্সবাজার",feni:"ফেনী",khagrachhari:"খাগড়াছড়ি",khagrachari:"খাগড়াছড়ি",lakshmipur:"লক্ষ্মীপুর",noakhali:"নোয়াখালী",rangamati:"রাঙামাটি",
+dhaka:"ঢাকা",faridpur:"ফরিদপুর",gazipur:"গাজীপুর",gopalganj:"গোপালগঞ্জ",kishoreganj:"কিশোরগঞ্জ",madaripur:"মাদারীপুর",manikganj:"মানিকগঞ্জ",munshiganj:"মুন্সীগঞ্জ",narayanganj:"নারায়ণগঞ্জ",narsingdi:"নরসিংদী",rajbari:"রাজবাড়ী",shariatpur:"শরীয়তপুর",tangail:"টাঙ্গাইল",
+bagerhat:"বাগেরহাট",chuadanga:"চুয়াডাঙ্গা",jashore:"যশোর",jessore:"যশোর",jhenaidah:"ঝিনাইদহ",khulna:"খুলনা",kushtia:"কুষ্টিয়া",magura:"মাগুরা",meherpur:"মেহেরপুর",narail:"নড়াইল",satkhira:"সাতক্ষীরা",
+bogura:"বগুড়া",bogra:"বগুড়া",joypurhat:"জয়পুরহাট",naogaon:"নওগাঁ",natore:"নাটোর",chapainawabganj:"চাঁপাইনবাবগঞ্জ","chapai nawabganj":"চাঁপাইনবাবগঞ্জ",pabna:"পাবনা",rajshahi:"রাজশাহী",sirajganj:"সিরাজগঞ্জ",
+dinajpur:"দিনাজপুর",gaibandha:"গাইবান্ধা",kurigram:"কুড়িগ্রাম",lalmonirhat:"লালমনিরহাট",nilphamari:"নীলফামারী",panchagarh:"পঞ্চগড়",rangpur:"রংপুর",thakurgaon:"ঠাকুরগাঁও",
+habiganj:"হবিগঞ্জ",moulvibazar:"মৌলভীবাজার",maulvibazar:"মৌলভীবাজার",sunamganj:"সুনামগঞ্জ",sylhet:"সিলেট",
+jamalpur:"জামালপুর",mymensingh:"ময়মনসিংহ",netrokona:"নেত্রকোণা",sherpur:"শেরপুর"
+};
 export default function PlacesBulkImport(){
  const [file,setFile]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState(""),[progress,setProgress]=useState("");
  async function run(){
@@ -23,8 +33,8 @@ export default function PlacesBulkImport(){
    if(isDghs){
     const auth=session?.access_token?{Authorization:"Bearer "+session.access_token}:{};
     const dr=await fetch("/api/admin/places",{headers:auth,cache:"no-store"});const dd=await dr.json();if(!dr.ok)throw Error(dd.error||"জেলার তালিকা পাওয়া যায়নি");
-    const districtMap=new Map((dd.districts||[]).map(d=>[norm(d.district_name),d.id]));
-    rows=records.map((r,i)=>{const district=pick(r,"District","District Name"),id=pick(r,"ID","Facility ID","Code"),name=pick(r,"Name (Bangla)","Name Bangla","Name")||pick(r,"Name");const type=pick(r,"Type","Facility Type");return {name,category:categoryFor(type),district_id:districtMap.get(norm(district)),upazila:pick(r,"Upazila"),union_name:pick(r,"Union"),description:("DGHS facility type: "+type+"; Facility ID: "+id+"; English name: "+pick(r,"Name")).slice(0,1000),source_name:"DGHS Facility Registry",source_url:"https://hris.mohfw.gov.bd/public/facility-registry/reports/organization-list",source_record_id:id};});
+    const districtMap=new Map((dd.districts||[]).map(d=>[norm(d.district_name),d.id]));for(const [english,bangla] of Object.entries(districtBn)){const id=districtMap.get(norm(bangla));if(id)districtMap.set(norm(english),id);}
+    rows=records.map((r,i)=>{const district=pick(r,"District","District Name"),id=pick(r,"Code","Facility ID","ID"),name=pick(r,"Name (Bangla)","Name Bangla","Name");const type=pick(r,"Type","Facility Type");return {name,category:categoryFor(type),district_id:districtMap.get(norm(district)),upazila:pick(r,"Upazila"),union_name:pick(r,"Union"),description:("DGHS facility type: "+type+"; Facility ID: "+id+"; English name: "+pick(r,"Name")).slice(0,1000),source_name:"DGHS Facility Registry",source_url:"https://hris.mohfw.gov.bd/public/facility-registry/reports/organization-list",source_record_id:id};});
     const invalid=rows.findIndex(r=>!r.name||!r.district_id||!r.source_record_id);if(invalid>=0)throw Error("CSV-এর "+(invalid+2)+" নম্বর সারিতে নাম, জেলা বা Facility ID মেলেনি। জেলা নাম সেবাবন্ধুর ৬৪ জেলার তালিকার সঙ্গে মিলতে হবে।");
    }else{
     const required=["name","category","district_id"];for(const k of required)if(!headers.includes(k))throw Error("CSV header-এ name, category, district_id আবশ্যক। DGHS-এর Export (Excel) ফাইল CSV করে সরাসরি দিতে পারবেন।");
