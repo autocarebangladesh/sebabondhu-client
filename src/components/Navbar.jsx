@@ -38,6 +38,7 @@ export default function Navbar() {
     { href: "/company-workers/request", label: "নিজস্ব কর্মী সার্ভিস" },
     { href: "/services/track", label: "বুকিং ট্র্যাক" },
     { href: "/services/feedback", label: "রেটিং / অভিযোগ" },
+    { href: "/safety", label: "নিরাপত্তা কেন্দ্র" },
     { href: "/labor-jobs", label: "কাজ খুঁজুন" },
     { href: "/labor-jobs/new", label: "কাজ পোস্ট" },
     { href: "/workers/register", label: "শ্রমিক নিবন্ধন" },
