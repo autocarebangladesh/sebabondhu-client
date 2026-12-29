@@ -3,23 +3,24 @@
   themes: emerald --default, forest;
 }
 
-[data-theme="emerald"] {
+/* SEBABONDHU: consistent purple-and-white light theme */
+[data-theme="emerald"], [data-theme="forest"] {
   color-scheme: light;
   --color-base-100: #ffffff;
-  --color-base-200: #f3f8f5;
-  --color-base-300: #dce9e1;
-  --color-primary: #087f5b;
+  --color-base-200: #f7f4ff;
+  --color-base-300: #e8defa;
+  --color-base-content: #241b35;
+  --color-primary: #6d28d9;
   --color-primary-content: #ffffff;
-  --color-secondary: #d1fae5;
-  --color-accent: #0f766e;
-  --color-neutral: #18352b;
+  --color-secondary: #ede9fe;
+  --color-secondary-content: #4c1d95;
+  --color-accent: #8b5cf6;
+  --color-accent-content: #ffffff;
+  --color-neutral: #312344;
+  --color-neutral-content: #ffffff;
 }
 
-[data-theme="forest"] {
-  color-scheme: dark;
-  --color-base-100: #06140e;
-  --color-base-200: #0c2218;
-  --color-base-300: #143627;
-  --color-primary: #22c55e;
-  --color-primary-content: #04120a;
+html { background: #f7f4ff; }
+body {
+  font-family: "Noto Sans Bengali", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
 }
