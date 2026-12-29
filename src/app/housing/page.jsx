@@ -16,7 +16,7 @@ export default function HousingPage(){
    <div className="mx-auto max-w-5xl"><Link href="/" className="inline-flex items-center gap-2 text-sm text-white/80"><ArrowLeft size={16}/> মূল পেজে ফিরুন</Link>
     <div className="mt-5 flex items-center gap-3"><span className="flex size-12 items-center justify-center rounded-2xl bg-white/15"><Home size={27}/></span><div><p className="text-xs font-bold tracking-wider text-purple-200">SEBABONDHU • PROPERTY & RENTALS</p><h1 className="text-2xl font-extrabold sm:text-3xl">বাসা, জমি ও ভাড়া</h1></div></div>
     <p className="mt-3 max-w-2xl text-sm leading-6 text-white/80">নিজ এলাকার বাসা, মেস, জমি, বাড়ি, দোকান ও অফিসের তালিকা খুঁজুন। মালিক বা অনুমোদিত প্রতিনিধি তথ্য জমা দিতে পারবেন।</p>
-    <Link href="/places?submit=1&category=house_rent" className="btn btn-warning mt-4 text-emerald-950"><PlusCircle size={17}/> নতুন বিজ্ঞাপন জমা দিন</Link>
+    <Link href="/places?submit=1&category=house_rent" className="btn btn-warning mt-4 text-amber-950"><PlusCircle size={17}/> নতুন বিজ্ঞাপন জমা দিন</Link>
    </div>
   </header>
   <div className="mx-auto max-w-5xl px-3 pt-6 sm:px-6">
