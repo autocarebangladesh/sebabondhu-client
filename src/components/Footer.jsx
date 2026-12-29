@@ -20,6 +20,7 @@ export default function Footer() {
             <li><Link href="/labor-jobs/new" className="hover:text-primary">শ্রমিকের কাজ পোস্ট করুন</Link></li>
             <li><Link href="/workers/register" className="hover:text-primary">শ্রমিক নিবন্ধন</Link></li>
             <li><Link href="/labor-jobs/track" className="hover:text-primary">কাজের অবস্থা দেখুন</Link></li>
+            <li><Link href="/listings/report" className="hover:text-primary">ভুয়া তথ্য বা হয়রানির রিপোর্ট</Link></li>
           </ul>
         </div>
         <div>
