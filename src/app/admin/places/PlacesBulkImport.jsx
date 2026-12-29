@@ -2,17 +2,39 @@
 import {useState} from "react";
 function parseCSV(source){
  const rows=[];let row=[],field="",quoted=false;
- for(let i=0;i<source.length;i++){const c=source[i],n=source[i+1];if(c==='"'&&quoted&&n==='"'){field+='"';i++;}else if(c==='"'){quoted=!quoted;}else if(c===","&&!quoted){row.push(field.trim());field="";}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&n==="\n")i++;row.push(field.trim());if(row.some(Boolean))rows.push(row);row=[];field="";}else field+=c;}
+ for(let i=0;i<source.length;i++){const c=source[i],n=source[i+1];if(c==='"'&&quoted&&n==='"'){field+='"';i++;}else if(c==='"'){quoted=!quoted;}else if(c===","&&!quoted){row.push(field.trim());field="";}else if((c==="\\n"||c==="\\r")&&!quoted){if(c==="\\r"&&n==="\\n")i++;row.push(field.trim());if(row.some(Boolean))rows.push(row);row=[];field="";}else field+=c;}
  if(quoted)throw Error("CSV-তে quotation mark জোড়া নেই; ফাইলটি ঠিক করুন।");row.push(field.trim());if(row.some(Boolean))rows.push(row);
  if(rows.length<2)throw Error("CSV-তে header ও অন্তত একটি তথ্যের সারি থাকতে হবে।");
- const headers=rows[0].map(x=>String(x||"").trim());if(headers[0]?.charCodeAt(0)===0xFEFF)headers[0]=headers[0].slice(1);
+ const headers=rows[0].map(x=>String(x||"").trim().replace(/^\\uFEFF/,""));
  if(new Set(headers).size!==headers.length)throw Error("CSV header-এ একই নামের কলাম একাধিকবার আছে।");
- const required=["name","category","district_id"];
- for(const key of required)if(!headers.includes(key))throw Error("CSV header-এ "+key+" কলাম আবশ্যক।");
- return rows.slice(1).filter(r=>r.some(Boolean)).map((r,i)=>Object.fromEntries(headers.map((h,j)=>[h,r[j]||""])));
+ return rows.slice(1).filter(r=>r.some(Boolean)).map(r=>Object.fromEntries(headers.map((h,j)=>[h,r[j]||""])));
 }
+const norm=s=>String(s||"").toLocaleLowerCase("en").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^\\p{L}\\p{N}]/gu,"");
+function pick(row,...names){const keys=Object.keys(row);for(const n of names){const key=keys.find(k=>norm(k)===norm(n));if(key&&row[key])return String(row[key]).trim();}return "";}
+function categoryFor(type){const t=norm(type);if(t.includes("hospital"))return "hospital";if(t.includes("clinic")||t.includes("dispensary"))return "clinic";if(t.includes("pharmacy")||t.includes("drug"))return "pharmacy";return "other";}
 export default function PlacesBulkImport(){
- const [file,setFile]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState("");
- async function run(){if(!file)return;setBusy(true);setError("");setMessage("");try{const records=parseCSV(await file.text());if(records.length>200)throw Error("একটি ফাইলে সর্বোচ্চ ২০০টি সারি দিন।");const session=JSON.parse(localStorage.getItem("sebabondhu-auth")||"null");const response=await fetch("/api/admin/places",{method:"POST",headers:{"Content-Type":"application/json",...(session?.access_token?{Authorization:"Bearer "+session.access_token}:{})},body:JSON.stringify({records})});const data=await response.json();if(!response.ok)throw Error(data.error||"আমদানি ব্যর্থ হয়েছে");setMessage(data.message+" মোট "+data.count+"টি সারি যোগ হয়েছে।");setFile(null);}catch(e){setError(e.message);}finally{setBusy(false);}}
- return <section className="mt-5 rounded-2xl border border-base-300 bg-base-100 p-4"><h2 className="text-lg font-extrabold">CSV দিয়ে একসাথে তথ্য যোগ</h2><p className="mt-1 text-sm text-base-content/60">প্রতি ফাইলে সর্বোচ্চ ২০০টি স্থান। সব নতুন তথ্য প্রথমে Pending থাকবে—যাচাই করে প্রকাশ করতে হবে।</p><a className="link link-primary mt-2 inline-block text-sm" href="/templates/sebabondhu-local-places-template.csv" download>CSV নমুনা ফাইল ডাউনলোড করুন</a><p className="mt-2 break-words text-xs">প্রয়োজনীয় header: <code>name,category,district_id</code>। ঐচ্ছিক: <code>upazila,union_name,village_or_area,address,phone,alternate_phone,latitude,longitude,google_maps_url,opening_hours,description,source_name,source_url</code>। Category ইংরেজি code হবে; district_id হলো জেলার UUID।</p><input className="file-input file-input-bordered mt-3 w-full" type="file" accept=".csv,text/csv" onChange={e=>{setFile(e.target.files?.[0]||null);setError("");setMessage("");}}/><div className="mt-3 flex flex-wrap items-center gap-2"><button className="btn btn-primary btn-sm" disabled={!file||busy} onClick={run}>{busy?"আমদানি হচ্ছে…":"CSV আমদানি করুন"}</button>{file&&<span className="text-xs">{file.name}</span>}</div>{error&&<p className="mt-2 text-sm text-error">{error}</p>}{message&&<div className="mt-2 flex flex-wrap items-center gap-2"><p className="text-sm text-success">{message}</p><button type="button" className="btn btn-outline btn-sm" onClick={()=>window.location.reload()}>তালিকা রিফ্রেশ করুন</button></div>}</section>;
+ const [file,setFile]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState(""),[progress,setProgress]=useState("");
+ async function run(){
+  if(!file)return;setBusy(true);setError("");setMessage("");setProgress("");
+  try{
+   const records=parseCSV(await file.text());const session=JSON.parse(localStorage.getItem("sebabondhu-auth")||"null");
+   const headers=Object.keys(records[0]);const isDghs=headers.some(h=>["facility id","id","code"].includes(norm(h)))&&headers.some(h=>["district","district name"].includes(norm(h)))&&headers.some(h=>["type","facility type"].includes(norm(h)));
+   let rows=records;
+   if(isDghs){
+    const auth=session?.access_token?{Authorization:"Bearer "+session.access_token}:{};
+    const dr=await fetch("/api/admin/places",{headers:auth,cache:"no-store"});const dd=await dr.json();if(!dr.ok)throw Error(dd.error||"জেলার তালিকা পাওয়া যায়নি");
+    const districtMap=new Map((dd.districts||[]).map(d=>[norm(d.district_name),d.id]));
+    rows=records.map((r,i)=>{const district=pick(r,"District","District Name"),id=pick(r,"ID","Facility ID","Code"),name=pick(r,"Name (Bangla)","Name Bangla","Name")||pick(r,"Name");const type=pick(r,"Type","Facility Type");return {name,category:categoryFor(type),district_id:districtMap.get(norm(district)),upazila:pick(r,"Upazila"),union_name:pick(r,"Union"),description:("DGHS facility type: "+type+"; Facility ID: "+id+"; English name: "+pick(r,"Name")).slice(0,1000),source_name:"DGHS Facility Registry",source_url:"https://hris.mohfw.gov.bd/public/facility-registry/reports/organization-list",source_record_id:id};});
+    const invalid=rows.findIndex(r=>!r.name||!r.district_id||!r.source_record_id);if(invalid>=0)throw Error("CSV-এর "+(invalid+2)+" নম্বর সারিতে নাম, জেলা বা Facility ID মেলেনি। জেলা নাম সেবাবন্ধুর ৬৪ জেলার তালিকার সঙ্গে মিলতে হবে।");
+   }else{
+    const required=["name","category","district_id"];for(const k of required)if(!headers.includes(k))throw Error("CSV header-এ name, category, district_id আবশ্যক। DGHS-এর Export (Excel) ফাইল CSV করে সরাসরি দিতে পারবেন।");
+   }
+   let done=0;
+   for(let i=0;i<rows.length;i+=200){
+    const batch=rows.slice(i,i+200);const response=await fetch("/api/admin/places",{method:"POST",headers:{"Content-Type":"application/json",...(session?.access_token?{Authorization:"Bearer "+session.access_token}:{})},body:JSON.stringify({records:batch})});const data=await response.json();if(!response.ok)throw Error("সারি "+(i+1)+" থেকে আমদানি থেমেছে: "+(data.error||"ব্যর্থ"));done+=data.count||batch.length;setProgress("প্রক্রিয়া হয়েছে "+Math.min(i+batch.length,rows.length)+" / "+rows.length+" সারি");
+   }
+   setMessage((isDghs?"DGHS সরকারি তালিকা থেকে ":"")+"মোট "+done+"টি রেকর্ড আমদানি হয়েছে। সবগুলো Pending—যাচাই ছাড়া জনসাধারণ দেখবেন না।");setFile(null);setProgress("");
+  }catch(e){setError(e.message); }finally{setBusy(false);}
+ }
+ return <section className="mt-5 rounded-2xl border border-base-300 bg-base-100 p-4"><h2 className="text-lg font-extrabold">বাংলাদেশের সরকারি/স্থানীয় তথ্য একসাথে আমদানি</h2><p className="mt-1 text-sm text-base-content/60">DGHS Facility Registry-এর Export (Excel) থেকে CSV করে আপলোড করুন। জেলা মিলিয়ে স্বয়ংক্রিয়ভাবে শ্রেণিবিন্যাস হবে; ২০০টি করে নিরাপদ ব্যাচে আমদানি হবে।</p><a className="link link-primary mt-2 inline-block text-sm" href="https://hris.mohfw.gov.bd/public/facility-registry/reports/organization-list" target="_blank" rel="noreferrer">সরকারি DGHS Facility Registry খুলুন</a><p className="mt-2 break-words text-xs">DGHS CSV-তে ID/Code, Name, Name (Bangla), Type, District, Upazila, Union কলাম রাখুন। অন্য CSV-এর জন্য header: <code>name,category,district_id</code>। সর্বোচ্চ ব্যাচ ২০০; DGHS-এর সম্পূর্ণ তালিকা বড় হলে একাধিক ব্যাচে চলবে। একই DGHS Facility ID পুনরায় দিলে duplicate তৈরি না করে আগের রেকর্ড হালনাগাদ হবে।</p><input className="file-input file-input-bordered mt-3 w-full" type="file" accept=".csv,text/csv" onChange={e=>{setFile(e.target.files?.[0]||null);setError("");setMessage("");setProgress("");}}/><div className="mt-3 flex flex-wrap items-center gap-2"><button className="btn btn-primary btn-sm" disabled={!file||busy} onClick={run}>{busy?"আমদানি হচ্ছে…":"CSV আমদানি করুন"}</button>{file&&<span className="text-xs">{file.name}</span>}</div>{progress&&<p className="mt-2 text-sm">{progress}</p>}{error&&<p className="mt-2 text-sm text-error">{error}</p>}{message&&<div className="mt-2 flex flex-wrap items-center gap-2"><p className="text-sm text-success">{message}</p><button type="button" className="btn btn-outline btn-sm" onClick={()=>window.location.reload()}>তালিকা রিফ্রেশ করুন</button></div>}</section>;
 }
