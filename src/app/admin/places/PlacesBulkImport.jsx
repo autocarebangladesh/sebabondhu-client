@@ -14,10 +14,10 @@ function pick(row,...names){const keys=Object.keys(row);for(const n of names){co
 function categoryFor(type){const t=norm(type);if(t.includes("hospital")||t.includes("healthcomplex")||t.includes("medicalcollege"))return "hospital";if(t.includes("clinic")||t.includes("dispensary")||t.includes("healthsubcenter")||t.includes("communityclinic"))return "clinic";if(t.includes("pharmacy")||t.includes("drug"))return "pharmacy";return "other";}
 const districtBn={
 barguna:"বরগুনা",barisal:"বরিশাল",barishal:"বরিশাল",bhola:"ভোলা",jhalokati:"ঝালকাঠি",patuakhali:"পটুয়াখালী",pirojpur:"পিরোজপুর",
-bandarban:"বান্দরবান",brahmanbaria:"ব্রাহ্মণবাড়িয়া",chandpur:"চাঁদপুর",chittagong:"চট্টগ্রাম",chattogram:"চট্টগ্রাম",comilla:"কুমিল্লা",cumilla:"কুমিল্লা",coxs bazar:"কক্সবাজার",coxs:"কক্সবাজার",feni:"ফেনী",khagrachhari:"খাগড়াছড়ি",khagrachari:"খাগড়াছড়ি",lakshmipur:"লক্ষ্মীপুর",noakhali:"নোয়াখালী",rangamati:"রাঙামাটি",
+bandarban:"বান্দরবান",brahmanbaria:"ব্রাহ্মণবাড়িয়া",chandpur:"চাঁদপুর",chittagong:"চট্টগ্রাম",chattogram:"চট্টগ্রাম",comilla:"কুমিল্লা",cumilla:"কুমিল্লা","coxs bazar":"কক্সবাজার",coxs:"কক্সবাজার",feni:"ফেনী",khagrachhari:"খাগড়াছড়ি",khagrachari:"খাগড়াছড়ি",lakshmipur:"লক্ষ্মীপুর",noakhali:"নোয়াখালী",rangamati:"রাঙামাটি",
 dhaka:"ঢাকা",faridpur:"ফরিদপুর",gazipur:"গাজীপুর",gopalganj:"গোপালগঞ্জ",kishoreganj:"কিশোরগঞ্জ",madaripur:"মাদারীপুর",manikganj:"মানিকগঞ্জ",munshiganj:"মুন্সীগঞ্জ",narayanganj:"নারায়ণগঞ্জ",narsingdi:"নরসিংদী",rajbari:"রাজবাড়ী",shariatpur:"শরীয়তপুর",tangail:"টাঙ্গাইল",
 bagerhat:"বাগেরহাট",chuadanga:"চুয়াডাঙ্গা",jashore:"যশোর",jessore:"যশোর",jhenaidah:"ঝিনাইদহ",khulna:"খুলনা",kushtia:"কুষ্টিয়া",magura:"মাগুরা",meherpur:"মেহেরপুর",narail:"নড়াইল",satkhira:"সাতক্ষীরা",
-bogura:"বগুড়া",bogra:"বগুড়া",joypurhat:"জয়পুরহাট",naogaon:"নওগাঁ",natore:"নাটোর",chapainawabganj:"চাঁপাইনবাবগঞ্জ",chapai nawabganj:"চাঁপাইনবাবগঞ্জ",pabna:"পাবনা",rajshahi:"রাজশাহী",sirajganj:"সিরাজগঞ্জ",
+bogura:"বগুড়া",bogra:"বগুড়া",joypurhat:"জয়পুরহাট",naogaon:"নওগাঁ",natore:"নাটোর",chapainawabganj:"চাঁপাইনবাবগঞ্জ","chapai nawabganj":"চাঁপাইনবাবগঞ্জ",pabna:"পাবনা",rajshahi:"রাজশাহী",sirajganj:"সিরাজগঞ্জ",
 dinajpur:"দিনাজপুর",gaibandha:"গাইবান্ধা",kurigram:"কুড়িগ্রাম",lalmonirhat:"লালমনিরহাট",nilphamari:"নীলফামারী",panchagarh:"পঞ্চগড়",rangpur:"রংপুর",thakurgaon:"ঠাকুরগাঁও",
 habiganj:"হবিগঞ্জ",moulvibazar:"মৌলভীবাজার",maulvibazar:"মৌলভীবাজার",sunamganj:"সুনামগঞ্জ",sylhet:"সিলেট",
 jamalpur:"জামালপুর",mymensingh:"ময়মনসিংহ",netrokona:"নেত্রকোণা",sherpur:"শেরপুর"
