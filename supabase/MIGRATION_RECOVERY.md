@@ -1,5 +1,7 @@
 # SebaBondhu Supabase migration recovery
 
+> **Current status:** This historical note was written during the 2026-12-27 audit and its 16-entry snapshot is outdated. The authoritative 2026-12-30 inventory is [`docs/production-supabase-migration-ledger-archive.md`](../docs/production-supabase-migration-ledger-archive.md), based on the currently connected Production ledger of 28 applied entries. Use that newer document for release decisions.
+
 This file records a migration-source mismatch found during the 2026-12-27 audit. It is intentionally documentation-only: do not replay or fabricate historical migrations against the live database.
 
 ## Live migration ledger
