@@ -11,7 +11,7 @@ function parseCSV(source){
 }
 const norm=s=>String(s||"").toLocaleLowerCase("en").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]/gu,"");
 function pick(row,...names){const keys=Object.keys(row);for(const n of names){const key=keys.find(k=>norm(k)===norm(n));if(key&&row[key])return String(row[key]).trim();}return "";}
-function categoryFor(type){const t=norm(type);if(t.includes("hospital")||t.includes("healthcomplex")||t.includes("medicalcollege"))return "hospital";if(t.includes("clinic")||t.includes("dispensary")||t.includes("healthsubcenter")||t.includes("communityclinic"))return "clinic";if(t.includes("pharmacy")||t.includes("drug"))return "pharmacy";return "other";}
+function categoryFor(type){const t=norm(type);if(t.includes("hospital")||t.includes("healthcomplex")||t.includes("medicalcollege"))return "hospital";if(t.includes("clinic")||t.includes("dispensary")||t.includes("healthsubcenter")||t.includes("healthsubcentre")||t.includes("communityclinic")||t.includes("familywelfarecentre")||t.includes("familywelfarecenter"))return "clinic";if(t.includes("pharmacy")||t.includes("drug"))return "pharmacy";return "other";}
 const districtBn={
 barguna:"বরগুনা",barisal:"বরিশাল",barishal:"বরিশাল",bhola:"ভোলা",jhalokati:"ঝালকাঠি",patuakhali:"পটুয়াখালী",pirojpur:"পিরোজপুর",
 bandarban:"বান্দরবান",brahmanbaria:"ব্রাহ্মণবাড়িয়া",chandpur:"চাঁদপুর",chittagong:"চট্টগ্রাম",chattogram:"চট্টগ্রাম",comilla:"কুমিল্লা",cumilla:"কুমিল্লা","coxs bazar":"কক্সবাজার",coxs:"কক্সবাজার",feni:"ফেনী",khagrachhari:"খাগড়াছড়ি",khagrachari:"খাগড়াছড়ি",lakshmipur:"লক্ষ্মীপুর",noakhali:"নোয়াখালী",rangamati:"রাঙামাটি",
