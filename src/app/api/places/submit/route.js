@@ -14,7 +14,7 @@ export async function POST(req){try{
  const latitude=b.latitude===""||b.latitude==null?null:Number(b.latitude),longitude=b.longitude===""||b.longitude==null?null:Number(b.longitude);
  if((latitude===null)!==(longitude===null)||(latitude!==null&&(!Number.isFinite(latitude)||latitude < -90||latitude > 90))||(longitude!==null&&(!Number.isFinite(longitude)||longitude < -180||longitude > 180)))return NextResponse.json({error:"ম্যাপের অবস্থান সঠিক নয়।"},{status:400});
  const publicContactConsent=b.public_contact_consent===true;
- if(clean(b.phone,20).replace(/[^+\\d]/g,"")&&!publicContactConsent)return NextResponse.json({error:"ফোন নম্বর প্রকাশ করতে মালিক/প্রতিষ্ঠানের অনুমতি নিশ্চিত করুন।"} ,{status:400});
+ if(clean(b.phone,20).replace(/[^+\d]/g,"")&&!publicContactConsent)return NextResponse.json({error:"ফোন নম্বর প্রকাশ করতে মালিক/প্রতিষ্ঠানের অনুমতি নিশ্চিত করুন।"} ,{status:400});
  const priceAmount=b.price_amount===""||b.price_amount==null?null:Number(b.price_amount),priceUnit=clean(b.price_unit,20)||null;
  if(priceAmount!==null&&(!Number.isFinite(priceAmount)||priceAmount<0))return NextResponse.json({error:"দাম সঠিকভাবে লিখুন।"},{status:400});
  if(priceUnit&&!["total","monthly","daily","hourly","negotiable"].includes(priceUnit))return NextResponse.json({error:"দামের ধরন সঠিক নয়।"},{status:400});
