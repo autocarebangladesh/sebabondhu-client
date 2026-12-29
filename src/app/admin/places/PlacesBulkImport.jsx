@@ -2,14 +2,14 @@
 import {useState} from "react";
 function parseCSV(source){
  const rows=[];let row=[],field="",quoted=false;
- for(let i=0;i<source.length;i++){const c=source[i],n=source[i+1];if(c==='"'&&quoted&&n==='"'){field+='"';i++;}else if(c==='"'){quoted=!quoted;}else if(c===","&&!quoted){row.push(field.trim());field="";}else if((c==="\\n"||c==="\\r")&&!quoted){if(c==="\\r"&&n==="\\n")i++;row.push(field.trim());if(row.some(Boolean))rows.push(row);row=[];field="";}else field+=c;}
+ for(let i=0;i<source.length;i++){const c=source[i],n=source[i+1];if(c==='"'&&quoted&&n==='"'){field+='"';i++;}else if(c==='"'){quoted=!quoted;}else if(c===","&&!quoted){row.push(field.trim());field="";}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&n==="\n")i++;row.push(field.trim());if(row.some(Boolean))rows.push(row);row=[];field="";}else field+=c;}
  if(quoted)throw Error("CSV-তে quotation mark জোড়া নেই; ফাইলটি ঠিক করুন।");row.push(field.trim());if(row.some(Boolean))rows.push(row);
  if(rows.length<2)throw Error("CSV-তে header ও অন্তত একটি তথ্যের সারি থাকতে হবে।");
- const headers=rows[0].map(x=>String(x||"").trim().replace(/^\\uFEFF/,""));
+ const headers=rows[0].map(x=>String(x||"").trim().replace(/^\uFEFF/,""));
  if(new Set(headers).size!==headers.length)throw Error("CSV header-এ একই নামের কলাম একাধিকবার আছে।");
  return rows.slice(1).filter(r=>r.some(Boolean)).map(r=>Object.fromEntries(headers.map((h,j)=>[h,r[j]||""])));
 }
-const norm=s=>String(s||"").toLocaleLowerCase("en").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^\\p{L}\\p{N}]/gu,"");
+const norm=s=>String(s||"").toLocaleLowerCase("en").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]/gu,"");
 function pick(row,...names){const keys=Object.keys(row);for(const n of names){const key=keys.find(k=>norm(k)===norm(n));if(key&&row[key])return String(row[key]).trim();}return "";}
 function categoryFor(type){const t=norm(type);if(t.includes("hospital"))return "hospital";if(t.includes("clinic")||t.includes("dispensary"))return "clinic";if(t.includes("pharmacy")||t.includes("drug"))return "pharmacy";return "other";}
 export default function PlacesBulkImport(){
