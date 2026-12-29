@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShieldCheck, AlertTriangle, PhoneCall, Eye, LockKeyhole, BadgeCheck } from "lucide-react";
+import { ShieldCheck, AlertTriangle, PhoneCall, Eye } from "lucide-react";
 
 const rules = [
   ["অগ্রিম টাকা দেবেন না", "চাকরি, শ্রমিক নিবন্ধন, বাসা দেখা বা কাজ পাইয়ে দেওয়ার নামে ব্যক্তিগত বিকাশ/নগদ নম্বরে অগ্রিম টাকা পাঠাবেন না।"],
