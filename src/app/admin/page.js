@@ -12,6 +12,7 @@ const sections = [
   { href: "/admin/shops", title: "দোকান তালিকা ও নিয়ন্ত্রণ", description: "৬৪ জেলার প্রকাশিত দোকান দেখুন; প্রয়োজন হলে ভুয়া তালিকা স্থগিত করুন।", icon: "🏪" },
   { href: "/admin/representatives", title: "প্রতিনিধি", description: "প্রতিনিধি যোগ করুন এবং দায়িত্বের জেলা নির্ধারণ করুন।", icon: "🧑‍💼" },
   { href: "/admin/complaints", title: "অভিযোগ", description: "গ্রাহকের অভিযোগ পর্যালোচনা ও সমাধান করুন।", icon: "🛡️" },
+  { href: "/admin/listing-reports", title: "দোকান ও বিজ্ঞাপন রিপোর্ট", description: "ভুয়া দোকান, স্থানীয় তালিকা, শ্রমিকের বিজ্ঞাপন ও হয়রানির রিপোর্ট যাচাই ও প্রয়োজন হলে তালিকা বন্ধ করুন।", icon: "🚩" },
   { href: "/admin/commissions", title: "সেবাদাতা কমিশন", description: "সেবাদাতার বকেয়া কমিশন ও পরিশোধ দেখুন।", icon: "💰" },
   { href: "/admin/company-finance", title: "কোম্পানির আয় ও লাভ", description: "দৈনিক, মাসিক ও ৬৪ জেলা অনুযায়ী আয়, ব্যয় ও নিট লাভ দেখুন।", icon: "📊" },
   { href: "/admin/representative-commissions", title: "প্রতিনিধি কমিশন", description: "প্রতিনিধির কমিশনের হার নির্ধারণ ও পেমেন্ট যাচাই করুন।", icon: "🧾" },
