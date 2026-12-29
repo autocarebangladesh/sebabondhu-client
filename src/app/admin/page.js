@@ -31,8 +31,8 @@ export default function AdminHomePage() {
   return <main className="min-h-screen bg-base-200 px-4 py-8">
     <div className="mx-auto max-w-5xl">
       <Link href="/" className="link link-primary text-sm">← মূল পেজ</Link>
-      <header className="mt-4 rounded-3xl bg-gradient-to-r from-emerald-950 to-emerald-700 p-6 text-white sm:p-8">
-        <p className="text-sm font-semibold text-emerald-200">SEBABONDHU • OWNER ADMIN</p>
+      <header className="mt-4 rounded-3xl bg-gradient-to-r from-violet-950 to-purple-800 p-6 text-white sm:p-8">
+        <p className="text-sm font-semibold text-purple-200">SEBABONDHU • OWNER ADMIN</p>
         <h1 className="mt-2 text-3xl font-extrabold">অ্যাডমিন ড্যাশবোর্ড</h1>
         <p className="mt-2 text-sm text-white/75">সেবাবন্ধুর সব ব্যবস্থাপনা এক জায়গা থেকে।</p>
       </header>
