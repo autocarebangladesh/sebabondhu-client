@@ -1,29 +1,15 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { Sun, Moon, Leaf, Menu, X } from "lucide-react";
+import { Leaf, Menu, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 
 export default function Navbar() {
   const { data: session } = authClient.useSession();
-  const [theme, setTheme] = useState("emerald");
   const [mobileOpen, setMobileOpen] = useState(false);
   const router = useRouter();
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("theme") || "emerald";
-    setTheme(savedTheme);
-    document.documentElement.setAttribute("data-theme", savedTheme);
-  }, []);
-
-  const toggleTheme = () => {
-    const next = theme === "forest" ? "emerald" : "forest";
-    setTheme(next);
-    localStorage.setItem("theme", next);
-    document.documentElement.setAttribute("data-theme", next);
-  };
 
   const handleLogout = async () => {
     await authClient.signOut();
@@ -68,7 +54,6 @@ export default function Navbar() {
           </ul>
         </nav>
         <div className="navbar-end gap-1 sm:gap-2">
-          <button onClick={toggleTheme} aria-label="থিম পরিবর্তন" className="btn btn-circle btn-ghost btn-sm sm:btn-md">{theme === "forest" ? <Sun size={18}/> : <Moon size={18}/>}</button>
           {!session?.user ? <Link href="/login" className="btn btn-primary btn-sm rounded-xl sm:btn-md">প্রতিনিধি লগইন</Link> : <div className="hidden items-center gap-2 sm:flex"><span className="max-w-28 truncate text-xs text-base-content/60">{session.user.name}</span><button onClick={handleLogout} className="btn btn-outline btn-primary btn-sm rounded-xl">লগআউট</button></div>}
           <button onClick={()=>setMobileOpen(v=>!v)} aria-label="মেনু খুলুন" className="btn btn-ghost btn-square btn-sm lg:hidden">{mobileOpen?<X size={22}/>:<Menu size={22}/>}</button>
         </div>
