@@ -19,15 +19,15 @@ This is an inventory only. It is **not** a replacement for the missing SQL migra
 | 20261226124341 | activate_representative_commission_rates | Missing |
 | 20261226125729 | company_workforce_wage_jobs_v1 | Missing |
 | 20261226125935 | company_workforce_customer_consent_and_attendance_v2 | Missing |
-| 20261226134120 | local_shop_directory_v1 | Missing |
+| 20261226134120 | local_shop_directory_v1 | Differently versioned branch file exists: `20261226194500_local_shop_directory_v1.sql`; equivalence not yet verified |
 | 20261226134747 | company_finance_ledger_v1 | Missing |
 | 20261226135312 | admin_district_representative_reassignment_v1 | Missing |
 | 20261226140226 | representative_one_time_access_codes | Present |
 | 20261226140435 | representative_access_code_rate_limit | Present |
-| 20261226183032 | emergency_directory | Missing |
-| 20261226183036 | nationwide_local_places | Missing |
+| 20261226183032 | emergency_directory | Differently versioned branch file exists: `20261227100000_emergency_directory.sql`; equivalence not yet verified |
+| 20261226183036 | nationwide_local_places | Differently versioned branch file exists: `20261227143000_nationwide_local_places.sql`; equivalence not yet verified |
 | 20261227110353 | public_api_rate_limits_v1 | Present |
-| 20261227131453 | atomic_labor_application_acceptance | Missing; current branch has a differently versioned file `20261227190000_atomic_labor_application_acceptance.sql` |
+| 20261227131453 | atomic_labor_application_acceptance | Differently versioned branch file exists: `20261227190000_atomic_labor_application_acceptance.sql`; equivalence not yet verified |
 | 20261227140227 | public_verified_emergency_directory_read | Missing |
 | 20261228172910 | customer_completion_confirmation_tokens | Present |
 | 20261228234937 | housing_directory_and_contact_consent | Present |
@@ -41,8 +41,8 @@ This is an inventory only. It is **not** a replacement for the missing SQL migra
 
 ## Important reconciliation note
 
-The production ledger is authoritative for what has already been applied to Production. The release branch contains 18 migration files, but the ledger has 28 entries. Some branch migration files also have versions/names that do not match the production ledger (for example, emergency/local-places and atomic labor acceptance). Do not rename, delete, or re-run these migrations based on filename assumptions.
+The production ledger is authoritative for what has already been applied to Production. The release branch contains 18 migration files, while the production ledger has 28 entries. Twelve entries have exact matching versioned files. Four additional ledger entries have similarly named but differently versioned branch files (shop directory, emergency directory, nationwide places, atomic labor acceptance); their SQL equivalence has not yet been proven. The remaining twelve ledger entries have no matching source file in the branch. The branch also contains other migration files that do not appear as separate entries in this production ledger. Do not rename, delete, or re-run migrations based on filename assumptions.
 
-Before merge/release, recover the original SQL for every missing ledger entry from the original repository history, backups, or a trusted migration archive. Review each recovered SQL file against the live schema and ledger. If the original SQL cannot be recovered, obtain a schema-level reconstruction reviewed against Production and document it as a reconstruction—not as the original migration.
+Before merge/release, recover the original SQL for every missing or differently versioned ledger entry from the original repository history, backups, or a trusted migration archive. Review each recovered SQL file against the live schema and ledger. If the original SQL cannot be recovered, obtain a schema-level reconstruction reviewed against Production and document it as a reconstruction—not as the original migration.
 
 No migration was re-applied as part of this inventory.
