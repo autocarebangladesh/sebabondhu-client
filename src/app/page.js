@@ -12,7 +12,7 @@ const mainServices = [
   { href: "/places", icon: Compass, title: "এলাকার সব তথ্য", desc: "বাজার, প্রতিষ্ঠান, হাসপাতাল ও প্রয়োজনীয় জায়গা", color: "bg-cyan-50 text-cyan-700" },
   { href: "/shops", icon: Store, title: "দোকান ও ব্যবসা", desc: "নিজ এলাকার দোকান খুঁজুন বা যোগ করুন", color: "bg-amber-50 text-amber-700" },
   { href: "/housing", icon: Home, title: "বাসা ও জমি", desc: "বাসা, মেস, জমি ও দোকান ভাড়া", color: "bg-violet-50 text-violet-700" },
-  { href: "/services/book", icon: Wrench, title: "মিস্ত্রি ও সার্ভিস", desc: "ইলেকট্রিক, প্লাম্বার, এসি ও মেরামত", color: "bg-emerald-50 text-emerald-700" },
+  { href: "/services/book", icon: Wrench, title: "মিস্ত্রি ও সার্ভিস", desc: "ইলেকট্রিক, প্লাম্বার, এসি ও মেরামত", color: "bg-violet-50 text-violet-700" },
   { href: "/community", icon: Building2, title: "শিক্ষা ও নাগরিক সেবা", desc: "শিক্ষা, সরকারি অফিস ও সামাজিক তথ্য", color: "bg-sky-50 text-sky-700" },
 ];
 
@@ -42,22 +42,22 @@ const moreLinks = [
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-base-200 pb-8">
-      <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-emerald-950 to-teal-800 px-4 pb-12 pt-8 text-white sm:px-7 sm:pb-16 sm:pt-12">
+      <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-violet-950 to-purple-800 px-4 pb-12 pt-8 text-white sm:px-7 sm:pb-16 sm:pt-12">
         <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full border-[36px] border-white/5" />
-        <div className="pointer-events-none absolute -bottom-32 left-1/3 size-72 rounded-full bg-teal-400/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 left-1/3 size-72 rounded-full bg-purple-400/10 blur-3xl" />
         <div className="relative mx-auto max-w-5xl">
           <div className="flex items-center justify-between gap-3">
-            <div><p className="text-[11px] font-extrabold tracking-[.22em] text-teal-200">BANGLADESH • LOCAL SERVICES</p><h1 className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">সেবাবন্ধু</h1></div>
+            <div><p className="text-[11px] font-extrabold tracking-[.22em] text-purple-200">BANGLADESH • LOCAL SERVICES</p><h1 className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">সেবাবন্ধু</h1></div>
             <span className="rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold backdrop-blur"><MapPin size={14} className="mr-1 inline"/> ৬৪ জেলা</span>
           </div>
           <div className="mt-8 max-w-2xl">
-            <h2 className="text-3xl font-black leading-tight sm:text-5xl">আপনার এলাকার<br/><span className="text-teal-200">সব প্রয়োজন, এক জায়গায়।</span></h2>
+            <h2 className="text-3xl font-black leading-tight sm:text-5xl">আপনার এলাকার<br/><span className="text-purple-200">সব প্রয়োজন, এক জায়গায়।</span></h2>
             <p className="mt-4 max-w-xl text-sm leading-7 text-white/75 sm:text-base">দোকান, জরুরি সেবা, কাজ, শ্রমিক, বাসা ভাড়া বা মিস্ত্রি—সহজে খুঁজুন। দরকার হলে এলাকার প্রতিনিধি সাহায্য করবেন।</p>
             <form action="/places" method="get" className="mt-6 flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl sm:flex-row">
-              <label className="flex min-h-14 flex-1 items-center gap-3 px-3 text-slate-700"><Search size={21} className="shrink-0 text-emerald-700"/><input name="q" type="search" aria-label="এলাকা, প্রতিষ্ঠান বা সেবা খুঁজুন" placeholder="কী খুঁজছেন? যেমন: ফার্মেসি, বাসা ভাড়া, শ্রমিক..." className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500"/></label>
-              <button type="submit" className="min-h-12 rounded-xl bg-emerald-700 px-7 font-extrabold text-white hover:bg-emerald-800">খুঁজুন <ArrowRight size={16} className="ml-1 inline"/></button>
+              <label className="flex min-h-14 flex-1 items-center gap-3 px-3 text-slate-700"><Search size={21} className="shrink-0 text-violet-700"/><input name="q" type="search" aria-label="এলাকা, প্রতিষ্ঠান বা সেবা খুঁজুন" placeholder="কী খুঁজছেন? যেমন: ফার্মেসি, বাসা ভাড়া, শ্রমিক..." className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500"/></label>
+              <button type="submit" className="min-h-12 rounded-xl bg-violet-700 px-7 font-extrabold text-white hover:bg-violet-800">খুঁজুন <ArrowRight size={16} className="ml-1 inline"/></button>
             </form>
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-white/75"><span><ShieldCheck size={14} className="mr-1 inline text-teal-200"/> OTP ছাড়াই সহজ ব্যবহার</span><span><Users size={14} className="mr-1 inline text-teal-200"/> প্রতিনিধি সহায়তা</span><span><MapPin size={14} className="mr-1 inline text-teal-200"/> এলাকা অনুযায়ী খোঁজ</span></div>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-white/75"><span><ShieldCheck size={14} className="mr-1 inline text-purple-200"/> OTP ছাড়াই সহজ ব্যবহার</span><span><Users size={14} className="mr-1 inline text-purple-200"/> প্রতিনিধি সহায়তা</span><span><MapPin size={14} className="mr-1 inline text-purple-200"/> এলাকা অনুযায়ী খোঁজ</span></div>
           </div>
         </div>
       </section>
@@ -83,11 +83,11 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto grid max-w-5xl gap-3 px-3 pb-8 sm:grid-cols-2 sm:px-6">
-        <div className="rounded-2xl bg-gradient-to-br from-emerald-950 to-teal-800 p-5 text-white sm:p-6">
-          <div className="flex items-center gap-2 text-teal-200"><HardHat size={21}/><span className="text-xs font-extrabold">শ্রমিক ও কর্মপ্রার্থী</span></div>
+        <div className="rounded-2xl bg-gradient-to-br from-violet-950 to-purple-800 p-5 text-white sm:p-6">
+          <div className="flex items-center gap-2 text-purple-200"><HardHat size={21}/><span className="text-xs font-extrabold">শ্রমিক ও কর্মপ্রার্থী</span></div>
           <h2 className="mt-3 text-xl font-black">কাজ খুঁজছেন?</h2>
           <p className="mt-2 text-sm leading-6 text-white/75">দিনমজুর, কৃষিশ্রমিক ও নির্মাণশ্রমিক হিসেবে বিনামূল্যে নাম লিখুন। পড়তে বা লিখতে অসুবিধা হলে প্রতিনিধি সাহায্য করবেন।</p>
-          <Link href="/workers/register" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-extrabold text-emerald-900">ফ্রি নিবন্ধন করুন <ArrowRight size={15} className="ml-2"/></Link>
+          <Link href="/workers/register" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-extrabold text-violet-900">ফ্রি নিবন্ধন করুন <ArrowRight size={15} className="ml-2"/></Link>
         </div>
         <div className="rounded-2xl border border-base-300 bg-base-100 p-5 sm:p-6">
           <div className="flex items-center gap-2 text-primary"><Headset size={21}/><span className="text-xs font-extrabold">সহজ সহায়তা</span></div>
