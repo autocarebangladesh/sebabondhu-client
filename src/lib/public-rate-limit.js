@@ -19,7 +19,7 @@ export function publicRateLimitHash(scope, ip, identity = "") {
 
 export async function consumePublicRateLimit(request, scope, identity = "", limit = 60, windowSeconds = 60) {
   const credentials = serverApiCredentials();
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const ip = request.headers.get("cf-connecting-ip")?.trim()
     || request.headers.get("x-real-ip")?.trim()
     || forwarded
