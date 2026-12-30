@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { publicRateLimitHash } from "../src/lib/public-rate-limit.js";
 
 test("public rate-limit hash is deterministic", () => {
@@ -35,4 +36,13 @@ test("trusted client IP fails closed when Vercel edge IP is absent", async () =>
     headers: { "x-forwarded-for": "198.51.100.99", "cf-connecting-ip": "192.0.2.99" },
   });
   assert.equal(trustedClientIp(request), "unknown");
+});
+
+test("labor marketplace Edge Function ignores spoofable forwarding headers", () => {
+  const edge = fs.readFileSync(
+    new URL("../supabase/functions/labor-marketplace/index.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(edge, /req\.headers\.get\("x-real-ip"\)\?\.trim\(\)\s*\|\|\s*"unknown"/);
+  assert.doesNotMatch(edge, /cf-connecting-ip|x-forwarded-for/);
 });
