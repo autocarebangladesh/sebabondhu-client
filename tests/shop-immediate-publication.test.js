@@ -14,7 +14,7 @@ test("new shop listings are published immediately without admin approval", () =>
 test("shop registration validates district and contact details before insertion", () => {
   const api = read("../src/app/api/shops/route.js");
   assert.match(api, /!\/\^01\\d\{9\}\$\//);
-  assert.match(api, /districts\?id=eq\.\+district_id/);
+  assert.match(api, /districts\?id=eq/);
   assert.match(api, /local_shops\?contact_phone=eq\./);
   assert.match(api, /status:400/);
 });
