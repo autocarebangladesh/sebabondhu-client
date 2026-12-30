@@ -38,10 +38,10 @@ export default function ExploreBangladeshPage() {
   function changeUpazila(value) { setUpazilaId(value); setUnionId(""); }
 
   return <main className="min-h-screen bg-base-200 pb-10">
-    <header className="bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-700 px-4 py-7 text-white sm:px-7">
+    <header className="bg-gradient-to-br from-violet-950 via-violet-900 to-purple-800 px-4 py-7 text-white sm:px-7">
       <div className="mx-auto max-w-5xl">
         <Link href="/" className="inline-flex items-center gap-2 text-sm text-white/80"><ArrowLeft size={16}/> মূল পেজে ফিরুন</Link>
-        <div className="mt-5 flex items-center gap-3"><span className="flex size-12 items-center justify-center rounded-2xl bg-white/15"><MapPin size={27}/></span><div><p className="text-xs font-bold tracking-wider text-emerald-200">SEBABONDHU • BANGLADESH DIRECTORY</p><h1 className="text-2xl font-extrabold sm:text-3xl">সারা বাংলাদেশ ঘুরে দেখুন</h1></div></div>
+        <div className="mt-5 flex items-center gap-3"><span className="flex size-12 items-center justify-center rounded-2xl bg-white/15"><MapPin size={27}/></span><div><p className="text-xs font-bold tracking-wider text-purple-200">SEBABONDHU • BANGLADESH DIRECTORY</p><h1 className="text-2xl font-extrabold sm:text-3xl">সারা বাংলাদেশ ঘুরে দেখুন</h1></div></div>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-white/85">ঢাকা থেকে নেত্রকোনা বা দেশের যেকোনো জায়গায় যান—জেলা, উপজেলা, ইউনিয়ন ও নিজের এলাকার তথ্য এক জায়গা থেকে খুঁজুন।</p>
       </div>
     </header>

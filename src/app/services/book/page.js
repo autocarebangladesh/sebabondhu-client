@@ -11,7 +11,7 @@ export default function ServiceBookingPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [booking, setBooking] = useState("");
+  const [booking, setBooking] = useState(null);
   useEffect(() => { getServiceCatalog().then(setCatalog).catch(e => setError(e.message)).finally(() => setLoading(false)); }, []);
   const change = e => setForm(p => ({ ...p, [e.target.name]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
   async function submit(e) {
@@ -19,7 +19,7 @@ export default function ServiceBookingPage() {
     try {
       const payload = { ...form, address: [form.village, form.union_name, form.upazila, form.address].filter(Boolean).join(", "), preferred_at: form.preferred_at ? new Date(form.preferred_at).toISOString() : null };
       const result = await createServiceBooking(payload);
-      setBooking(result.booking_code);
+      setBooking(result);
     } catch (e) { setError(e.message); }
     finally { setSaving(false); }
   }
@@ -29,7 +29,7 @@ export default function ServiceBookingPage() {
       <span className="badge badge-primary badge-outline">গ্রাহকের জন্য • বিনা OTP</span>
       <h1 className="mt-3 text-3xl font-extrabold">সেবা বুকিং করুন</h1>
       <p className="mt-2 text-base-content/65">নাম, মোবাইল ও কাজের তথ্য দিন। প্রতিনিধি আপনার সঙ্গে যোগাযোগ করবেন।</p>
-      {booking ? <div className="alert alert-success mt-7"><div><strong>আপনার বুকিং জমা হয়েছে।</strong><p>বুকিং আইডি: <b>{booking}</b></p><p>এই আইডি ও মোবাইল নম্বর দিয়ে বুকিং ট্র্যাক করুন।</p><Link href="/services/track" className="link link-primary">বুকিংয়ের অবস্থা দেখুন →</Link></div></div> :
+      {booking ? <div className="alert alert-success mt-7"><div><strong>আপনার বুকিং জমা হয়েছে।</strong><p>বুকিং আইডি: <b>{booking.booking_code}</b></p><p>গ্রাহক নিশ্চিতকরণ কোড: <b className="text-xl tracking-widest">{booking.confirmation_code}</b></p><p className="text-sm">কোডটি গোপন রাখুন। কাজ শেষ হলে নিজে নিশ্চিত করতে এই কোড লাগবে। সেবাদাতাকে কোড দেবেন না।</p><p>বুকিং আইডি, মোবাইল নম্বর ও এই কোড সংরক্ষণ করুন।</p><Link href="/services/track" className="link link-primary">বুকিংয়ের অবস্থা দেখুন →</Link></div></div> :
       <form onSubmit={submit} className="mt-7 grid gap-4">
         <label className="form-control"><span className="label-text mb-1">আপনার নাম *</span><input className="input input-bordered" name="customer_name" value={form.customer_name} onChange={change} minLength={2} maxLength={100} required placeholder="নাম লিখুন"/></label>
         <label className="form-control"><span className="label-text mb-1">মোবাইল নম্বর *</span><input className="input input-bordered" name="customer_phone" value={form.customer_phone} onChange={change} type="tel" inputMode="tel" required placeholder="01XXXXXXXXX"/></label>

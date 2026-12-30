@@ -48,9 +48,25 @@ Deno.serve(async (req: Request) => {
       customer_name: name, customer_phone: phone, district_id: district, service_type_id: service,
       address, details: String(b.details || "").slice(0, 2000), preferred_at: preferred && !isNaN(preferred.getTime()) ? preferred.toISOString() : null,
       booking_channel: "website", status: "new", is_urgent: Boolean(b.is_urgent), urgency_note: String(b.urgency_note || "").slice(0, 500)
-    }).select("booking_code").single();
+    }).select("id,booking_code").single();
     if (error) throw error;
-    return new Response(JSON.stringify({ booking_code: data.booking_code }), { status: 201, headers: { ...cors, "Content-Type": "application/json" } });
+
+    // The customer receives this one-time code. Only its SHA-256 hash is stored.
+    const random = new Uint32Array(1);
+    crypto.getRandomValues(random);
+    const confirmationCode = String(random[0] % 100000000).padStart(8, "0");
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(confirmationCode));
+    const tokenHash = Array.from(new Uint8Array(digest)).map((v) => v.toString(16).padStart(2, "0")).join("");
+    const { error: tokenError } = await db.from("booking_completion_tokens").insert({
+      booking_id: data.id,
+      token_hash: tokenHash,
+      expires_at: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(),
+    });
+    if (tokenError) {
+      await db.from("bookings").delete().eq("id", data.id);
+      throw tokenError;
+    }
+    return new Response(JSON.stringify({ booking_code: data.booking_code, confirmation_code: confirmationCode }), { status: 201, headers: { ...cors, "Content-Type": "application/json" } });
   } catch (_e) {
     return new Response(JSON.stringify({ error: "বুকিং সংরক্ষণ করা যায়নি। পরে আবার চেষ্টা করুন।" }), { status: 500, headers: { ...cors, "Content-Type": "application/json" } });
   }

@@ -2,7 +2,9 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 async function allowRequest(db: ReturnType<typeof createClient>, req: Request, scope: string, identity: string, limit: number, windowSeconds: number) {
-  const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unknown";
+  // Supabase Edge Functions are behind the Supabase gateway; use its normalized
+  // client-IP header only. Never trust client-supplied forwarding headers.
+  const ip = req.headers.get("x-real-ip")?.trim() || "unknown";
   const raw = [scope, ip, identity].join(":");
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
   const keyHash = Array.from(new Uint8Array(digest)).map((v) => v.toString(16).padStart(2, "0")).join("");
