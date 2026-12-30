@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
 const sections = [
+  { href: "/admin/settings", title: "সব সেটিংস ও নিয়ন্ত্রণ", description: "হোমপেজ, যোগাযোগ, নোটিশ, সেবা, কমিশন ও ৬৪ জেলার সেটিংস নিয়ন্ত্রণ করুন।", icon: "⚙️" },
   { href: "/admin/bookings", title: "সেবা বুকিং", description: "নতুন বুকিং দেখুন, প্রতিনিধি ও সেবাদাতা বরাদ্দ করুন।", icon: "📋" },
   { href: "/admin/labor", title: "শ্রমিক ও কাজ", description: "বাইরের শ্রমিকের নিবন্ধন ও কাজের বিজ্ঞপ্তি।", icon: "👷" },
   { href: "/admin/company-workforce", title: "নিজস্ব কর্মী ও মজুরি", description: "কোম্পানির কর্মী নিবন্ধন, গ্রাহকের দর, কর্মী বরাদ্দ ও মজুরি হিসাব।", icon: "🧰" },
