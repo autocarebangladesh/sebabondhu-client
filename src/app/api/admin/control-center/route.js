@@ -66,6 +66,15 @@ export async function PATCH(req) {
       await audit(actor, "save_setting", key, old?.[0]?.setting_value, value);
       return NextResponse.json({ success: true, message: "সেটিংস সংরক্ষণ হয়েছে।" });
     }
+    if (body.action === "restore_setting") {
+      const key = String(body.key || "");
+      if (!SETTING_KEYS.has(key)) return NextResponse.json({ error: "এই সেটিংস পুনরুদ্ধারের অনুমতি নেই।" }, { status: 400 });
+      const value = safeJson(body.value);
+      const old = await db("platform_settings?setting_key=eq." + encodeURIComponent(key) + "&select=setting_value");
+      await db("platform_settings?on_conflict=setting_key", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify({ setting_key: key, setting_value: value, updated_at: new Date().toISOString() }) });
+      await audit(actor, "restore_setting", key, old?.[0]?.setting_value, value);
+      return NextResponse.json({ success: true, message: "আগের সেটিংস ফিরিয়ে আনা হয়েছে।" });
+    }
     if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: "সঠিক রেকর্ড নির্বাচন করুন।" }, { status: 400 });
     const active = body.is_active === true;
     const targets = {
