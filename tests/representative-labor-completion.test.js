@@ -31,3 +31,25 @@ test("customer completion confirmation requires job code and matching phone afte
   assert.match(edge, /status: "completed", customer_confirmed_completion: true/);
   assert.match(page, /কাজ সম্পন্ন হয়েছে — নিশ্চিত করুন/);
 });
+
+
+test("representative job creation rejects invalid expected work duration", () => {
+  const api = read("../src/app/api/representative/work/route.js");
+  assert.match(api, /expected_days!==null&&\(!Number\.isFinite\(expected_days\)\|\|expected_days<=0\|\|expected_days>365\)/);
+});
+
+
+test("anonymous customer completion secret is stored hashed and never exposed to providers", () => {
+  const edge = read("../supabase/functions/create-booking/index.ts");
+  const providerApi = read("../src/app/api/providers/bookings/route.js");
+  const completionApi = read("../src/app/api/customer/confirm-completion/route.js");
+  const feedbackApi = read("../src/app/api/booking-feedback/route.js");
+  assert.match(edge, /crypto\.getRandomValues\(random\)/);
+  assert.match(edge, /token_hash: tokenHash/);
+  assert.match(edge, /confirmation_code: confirmationCode/);
+  assert.match(completionApi, /body\.confirmation_code/);
+  assert.match(completionApi, /createHash\("sha256"\)/);
+  assert.match(feedbackApi, /body\.confirmation_code/);
+  assert.doesNotMatch(providerApi, /confirmation_code|booking_completion_tokens|token_hash/);
+});
+

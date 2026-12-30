@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { trustedClientIp } from "@/lib/public-rate-limit";
 const URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 async function db(path, options = {}) {
   const key = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -32,7 +33,7 @@ export async function POST(req) {
     const body = await req.json().catch(() => ({}));
     const code = String(body.access_code || "").trim().toUpperCase();
     if (!code) return NextResponse.json({ error: "Admin-এর দেওয়া Access Code লিখুন।", code: "ACCESS_CODE_REQUIRED" }, { status: 428 });
-    const ip = String(req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim().slice(0, 100);
+    const ip = trustedClientIp(req).slice(0, 100);
     const ip_hash = createHash("sha256").update(ip).digest("hex");
     const since = encodeURIComponent(new Date(Date.now() - 15 * 60 * 1000).toISOString());
     const attempts = await db("representative_access_attempts?representative_id=eq." + rep.id + "&ip_hash=eq." + ip_hash + "&created_at=gte." + since + "&select=id&limit=5");

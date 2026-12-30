@@ -17,7 +17,7 @@ export const metadata = {
   icons: { icon: [{ url: "/icons/icon-192.svg", type: "image/svg+xml" }], apple: "/icons/icon-192.svg" },
 };
 
-export const viewport = { themeColor: "#087f5b", width: "device-width", initialScale: 1 };
+export const viewport = { themeColor: "#6d28d9", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }) {
   return (
