@@ -3,14 +3,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 const settingGroups = [
-  { key: "site_branding", title: "লোগো ও পরিচিতি", hint: "সাইটের নাম, স্লোগান, লোগো URL ও রঙের মান" },
-  { key: "homepage_content", title: "হোমপেজের লেখা", hint: "হোমপেজের শিরোনাম, বর্ণনা ও প্রচার বার্তা" },
-  { key: "contact_info", title: "যোগাযোগ", hint: "সহায়তা ফোন, WhatsApp, ইমেইল ও ঠিকানা" },
-  { key: "public_notices", title: "নোটিশ ও ঘোষণা", hint: "সাধারণ ঘোষণা এবং জরুরি বার্তা" },
-  { key: "platform_features", title: "ফিচার নিয়ন্ত্রণ", hint: "সেবা, দোকান, শ্রমিক ও জরুরি বিভাগের চালু/বন্ধ অবস্থা" },
-  { key: "labor_settings", title: "শ্রমিক ও কাজের নিয়ম", hint: "কাজের পোস্ট, আবেদন ও যাচাই-সংক্রান্ত কনফিগারেশন" },
-  { key: "booking_settings", title: "বুকিংয়ের নিয়ম", hint: "বুকিং ও সেবা প্রদানের সাধারণ কনফিগারেশন" },
-  { key: "representative_settings", title: "প্রতিনিধি ব্যবস্থাপনা", hint: "প্রতিনিধিদের সাধারণ নীতিমালা" }
+  { key: "site_branding", title: "লোগো ও পরিচিতি", hint: "সাইটের নাম, স্লোগান, লোগো URL ও রঙের মান", initial: { site_name: "সেবাবন্ধু", tagline: "আপনার এলাকার প্রয়োজনীয় সেবা", logo_url: "", primary_color: "#6D28D9" } },
+  { key: "homepage_content", title: "হোমপেজের লেখা", hint: "হোমপেজের শিরোনাম, বর্ণনা ও প্রচার বার্তা", initial: { hero_title: "আপনার কী প্রয়োজন?", hero_subtitle: "একটি বাটন চাপুন, শুরু করুন।", hero_description: "সহজ বাংলায় নিজের এলাকার কাজ, শ্রমিক ও প্রয়োজনীয় সেবা খুঁজুন।" } },
+  { key: "contact_info", title: "যোগাযোগ", hint: "সহায়তা ফোন, WhatsApp, ইমেইল ও ঠিকানা", initial: { support_phone: "", whatsapp_number: "", support_email: "", office_address: "" } },
+  { key: "public_notices", title: "নোটিশ ও ঘোষণা", hint: "সাধারণ ঘোষণা এবং জরুরি বার্তা", initial: { announcement: "", notice_active: false, emergency_notice: "" } },
+  { key: "platform_features", title: "ফিচার নিয়ন্ত্রণ", hint: "সেবা, দোকান, শ্রমিক ও জরুরি বিভাগের চালু/বন্ধ অবস্থা", initial: { show_emergency: true, show_services: true, show_shops: true, show_labor: true, maintenance_mode: false } },
+  { key: "labor_settings", title: "শ্রমিক ও কাজের নিয়ম", hint: "কাজের পোস্ট, আবেদন ও যাচাই-সংক্রান্ত কনফিগারেশন", initial: { worker_registration_open: true, job_posting_open: true, representative_verification_required: true } },
+  { key: "booking_settings", title: "বুকিংয়ের নিয়ম", hint: "বুকিং ও সেবা প্রদানের সাধারণ কনফিগারেশন", initial: { booking_open: true, guest_booking_allowed: true } },
+  { key: "representative_settings", title: "প্রতিনিধি ব্যবস্থাপনা", hint: "প্রতিনিধিদের সাধারণ নীতিমালা", initial: { payout_cycle: "monthly", payout_after_verification: true, target_monthly_income_bdt: 25000 } }
 ];
 const emptyData = { settings: [], audit: [], categories: [], types: [], commissions: [], representativeRules: [], districts: [] };
 export default function AdminSettingsPage() {
@@ -32,7 +32,7 @@ export default function AdminSettingsPage() {
       setData(result);
       const next = {};
       for (const group of settingGroups) {
-        const saved = result.settings.find(x => x.setting_key === group.key)?.setting_value || {};
+        const saved = result.settings.find(x => x.setting_key === group.key)?.setting_value || group.initial || {};
         next[group.key] = JSON.stringify(saved, null, 2);
       }
       setDrafts(next);
