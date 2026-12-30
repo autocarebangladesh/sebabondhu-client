@@ -1,5 +1,6 @@
 import Link from "next/link";
 import DataTransparencyNotice from "@/components/DataTransparencyNotice";
+import { getPublicPlatformSettings } from "@/lib/platform-settings";
 import {
   ArrowRight, BriefcaseBusiness, HardHat, Search, Store, HeartPulse,
   Wrench, Zap, Snowflake, CarFront, Tractor, Truck, Paintbrush, Home,
@@ -51,7 +52,16 @@ const moreLinks = [
   { href: "/complaints/new", label: "অভিযোগ বা সমস্যা জানান", icon: ShieldCheck },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const settings = await getPublicPlatformSettings();
+  const branding = settings.site_branding || {};
+  const home = settings.homepage_content || {};
+  const notices = settings.public_notices || {};
+  const features = settings.platform_features || {};
+  const siteName = branding.site_name || "সেবাবন্ধু";
+  const heroTitle = home.hero_title || "আপনার কী প্রয়োজন?";
+  const heroSubtitle = home.hero_subtitle || "একটি বাটন চাপুন, শুরু করুন।";
+  const heroDescription = home.hero_description || "সহজ বাংলায় নিজের এলাকার কাজ, শ্রমিক ও প্রয়োজনীয় সেবা খুঁজুন।";
   return (
     <main className="min-h-screen bg-base-200 pb-8">
       <section className="bg-gradient-to-br from-violet-950 via-violet-900 to-purple-700 px-4 pb-8 pt-7 text-white sm:px-6 sm:pb-10 sm:pt-9">
@@ -59,18 +69,18 @@ export default function HomePage() {
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-bold tracking-[.18em] text-violet-200">SEBABONDHU</p>
-              <h1 className="mt-1 text-3xl font-black sm:text-4xl">সেবাবন্ধু</h1>
+              <h1 className="mt-1 text-3xl font-black sm:text-4xl">{siteName}</h1>
             </div>
             <span className="rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold">
               <MapPin size={14} className="mr-1 inline" /> ৬৪ জেলা
             </span>
           </div>
           <h2 className="mt-7 max-w-2xl text-2xl font-extrabold leading-snug sm:text-4xl">
-            আপনার কী প্রয়োজন?
-            <span className="mt-1 block text-violet-200">একটি বাটন চাপুন, শুরু করুন।</span>
+            {heroTitle}
+            <span className="mt-1 block text-violet-200">{heroSubtitle}</span>
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-white/85 sm:text-base">
-            সহজ বাংলায় নিজের এলাকার কাজ, শ্রমিক ও প্রয়োজনীয় সেবা খুঁজুন।
+            {heroDescription}
           </p>
           <div className="mt-5 flex flex-wrap gap-2 text-xs font-bold">
             <span className="rounded-full bg-white/10 px-3 py-2">OTP লাগবে না</span>
@@ -79,6 +89,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {notices.notice_active && notices.announcement ? <div className="mx-auto mt-4 max-w-4xl px-3 sm:px-6"><div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-950">{notices.announcement}</div></div> : null}
 
       <section className="mx-auto -mt-3 max-w-4xl px-3 sm:px-6">
         <div className="grid gap-3 sm:grid-cols-3">
@@ -121,7 +133,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto mt-7 max-w-4xl px-3 sm:px-6">
+      {features.show_emergency === false ? null : <section className="mx-auto mt-7 max-w-4xl px-3 sm:px-6">
         <Link href="/emergency" className="flex items-center gap-4 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-950 shadow-sm">
           <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-700"><HeartPulse size={30} /></span>
           <span className="min-w-0 flex-1">
@@ -130,7 +142,7 @@ export default function HomePage() {
           </span>
           <ArrowRight size={20} />
         </Link>
-      </section>
+      </section>}
 
       <section className="mx-auto mt-7 max-w-4xl px-3 sm:px-6">
         <details className="group rounded-2xl border border-base-300 bg-base-100 shadow-sm">
