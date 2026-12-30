@@ -59,6 +59,9 @@ export default async function HomePage() {
   const notices = settings.public_notices || {};
   const features = settings.platform_features || {};
   const contact = settings.contact_info || {};
+  const iconByKey = { zap: Zap, electric: Zap, wrench: Wrench, plumbing: Wrench, snowflake: Snowflake, car: CarFront, tractor: Tractor, truck: Truck, paintbrush: Paintbrush, home: Home, hardhat: HardHat, store: Store, building: Building2 };
+  const dynamicServiceTypes = (settings.service_types || []).map(item => { const category = (settings.service_categories || []).find(c => c.id === item.category_id); const iconKey = String(category?.icon_key || "").toLowerCase(); return { label: item.name_bn, icon: iconByKey[iconKey] || Wrench }; });
+  const publicServiceTypes = dynamicServiceTypes.length ? dynamicServiceTypes : serviceTypes;
   const visibleMainChoices = mainChoices.filter(choice => (features.show_labor !== false || choice.href !== "/workers/register" && choice.href !== "/labor-jobs/new") && (features.show_services !== false || choice.href !== "/services/book"));
   const visibleMoreLinks = moreLinks.filter(link => !(features.show_shops === false && link.href === "/shops") && !(features.show_labor === false && (link.href.startsWith("/labor-jobs") || link.href === "/workers/register")));
   const siteName = branding.site_name || "সেবাবন্ধু";
@@ -132,7 +135,7 @@ export default async function HomePage() {
           </div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {serviceTypes.map(({ icon: Icon, label }) => (
+          {publicServiceTypes.map(({ icon: Icon, label }) => (
             <Link key={label} href="/services/book" className="flex min-h-16 items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 text-sm font-bold transition hover:border-primary">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon size={19} /></span>
               {label}
