@@ -97,7 +97,6 @@ export async function PATCH(req) {
         patch.icon_key = String(body.icon_key || "").slice(0, 50) || null;
       } else patch.description = String(body.description || "").slice(0, 500) || null;
     }
-    patch.updated_at = new Date().toISOString();
     const rows = await db(target[0] + "?id=eq." + id, { method: "PATCH", body: JSON.stringify(patch) });
     await audit(actor, "update_" + body.action, id, before[0], rows?.[0] || patch);
     return NextResponse.json({ success: true, item: rows?.[0], message: "পরিবর্তন সংরক্ষণ হয়েছে।" });
