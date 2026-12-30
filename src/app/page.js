@@ -58,6 +58,9 @@ export default async function HomePage() {
   const home = settings.homepage_content || {};
   const notices = settings.public_notices || {};
   const features = settings.platform_features || {};
+  const contact = settings.contact_info || {};
+  const visibleMainChoices = mainChoices.filter(choice => features.show_labor !== false || choice.href !== "/workers/register" && choice.href !== "/labor-jobs/new");
+  const visibleMoreLinks = moreLinks.filter(link => !(features.show_shops === false && link.href === "/shops") && !(features.show_labor === false && (link.href.startsWith("/labor-jobs") || link.href === "/workers/register")));
   const siteName = branding.site_name || "সেবাবন্ধু";
   const heroTitle = home.hero_title || "আপনার কী প্রয়োজন?";
   const heroSubtitle = home.hero_subtitle || "একটি বাটন চাপুন, শুরু করুন।";
@@ -94,7 +97,7 @@ export default async function HomePage() {
 
       <section className="mx-auto -mt-3 max-w-4xl px-3 sm:px-6">
         <div className="grid gap-3 sm:grid-cols-3">
-          {mainChoices.map(({ href, icon: Icon, title, description, color }) => (
+          {visibleMainChoices.map(({ href, icon: Icon, title, description, color }) => (
             <Link
               key={href}
               href={href}
@@ -115,7 +118,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-4xl px-4 pt-8 sm:px-6">
+      {features.show_services === false ? null : <section className="mx-auto max-w-4xl px-4 pt-8 sm:px-6">
         <div className="flex items-center gap-3">
           <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Search size={23} /></span>
           <div>
@@ -131,7 +134,7 @@ export default async function HomePage() {
             </Link>
           ))}
         </div>
-      </section>
+      </section>}
 
       {features.show_emergency === false ? null : <section className="mx-auto mt-7 max-w-4xl px-3 sm:px-6">
         <Link href="/emergency" className="flex items-center gap-4 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-950 shadow-sm">
@@ -151,7 +154,7 @@ export default async function HomePage() {
             <span className="text-primary transition group-open:rotate-90"><ArrowRight size={20} /></span>
           </summary>
           <div className="grid gap-1 border-t border-base-300 p-2 sm:grid-cols-2">
-            {moreLinks.map(({ href, label, icon: Icon }) => (
+            {visibleMoreLinks.map(({ href, label, icon: Icon }) => (
               <Link key={href} href={href} className="flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-base-200">
                 <Icon size={18} className="shrink-0 text-primary" /> {label} <ArrowRight size={15} className="ml-auto text-base-content/40" />
               </Link>
@@ -165,7 +168,7 @@ export default async function HomePage() {
           <div className="flex items-center gap-2 text-violet-200"><Users size={21} /><span className="text-sm font-bold">সহজ সহায়তা</span></div>
           <h2 className="mt-2 text-xl font-black">অ্যাপ চালাতে সমস্যা?</h2>
           <p className="mt-2 text-sm leading-6 text-white/80">এলাকার প্রতিনিধি আপনাকে নাম লেখানো ও কাজ খুঁজে পেতে সাহায্য করবেন।</p>
-          <div className="mt-3 flex items-center gap-2 text-xs font-bold text-violet-200"><Headset size={17} /> সরাসরি সহায়তা</div>
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-xs font-bold text-violet-200"><Headset size={17} /> সরাসরি সহায়তা {contact.support_phone ? <a className="underline" href={"tel:" + contact.support_phone}>{contact.support_phone}</a> : null} {contact.whatsapp_number ? <a className="underline" href={"https://wa.me/" + String(contact.whatsapp_number).replace(/[^0-9]/g, "")}>WhatsApp</a> : null} {contact.support_email ? <a className="underline" href={"mailto:" + contact.support_email}>ইমেইল</a> : null}</div>
         </div>
         <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
           <div className="flex items-center gap-2 text-primary"><ShieldCheck size={21} /><span className="text-sm font-bold">নিরাপদ ব্যবহার</span></div>
@@ -176,7 +179,7 @@ export default async function HomePage() {
 
       <div className="mx-auto max-w-4xl px-4 pb-3 pt-6"><DataTransparencyNotice /></div>
       <footer className="mx-auto max-w-4xl px-4 text-center text-xs text-base-content/50">
-        সেবাবন্ধু • আপনার এলাকার প্রয়োজনীয় সেবা
+        {branding.tagline || "সেবাবন্ধু • আপনার এলাকার প্রয়োজনীয় সেবা"}
         <span className="mx-2">·</span>
         <Link href="/complaints/new" className="link link-primary">অভিযোগ জানান</Link>
       </footer>
