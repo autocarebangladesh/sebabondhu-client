@@ -23,7 +23,12 @@ export default function Footer() {
           </ul>
         </div>
         <div>
-          <h3 className="font-bold">নিরাপদ ব্যবহারের কথা</h3>
+          <h3 className="font-bold">নিরাপত্তা ও সহায়তা</h3>
+          <ul className="mt-3 space-y-3 text-sm text-base-content/70">
+            <li><Link href="/safety" className="hover:text-primary">নিরাপত্তা কেন্দ্র</Link></li>
+            <li><Link href="/complaints/new" className="hover:text-primary">বুকিং-সংক্রান্ত অভিযোগ</Link></li>
+            <li><Link href="/listings/report" className="hover:text-primary">ভুয়া তথ্য বা হয়রানির রিপোর্ট</Link></li>
+          </ul>
           <p className="mt-3 flex items-start gap-2 text-sm leading-7 text-base-content/70"><ShieldCheck size={18} className="mt-1 shrink-0 text-primary"/> শ্রমিক নিবন্ধন ফ্রি। কাজ পাওয়ার নামে কাউকে অগ্রিম টাকা দেবেন না। প্রতিনিধির মাধ্যমে পরিচয় যাচাই করা হবে।</p>
         </div>
       </div>

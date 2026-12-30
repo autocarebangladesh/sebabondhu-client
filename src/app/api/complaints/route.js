@@ -5,7 +5,7 @@ const URL = "https://udirqzemmlqivsgsvlsf.supabase.co";
 const TYPES = new Set(["provider_behavior", "work_quality", "price", "delay", "safety", "other"]);
 const normalizePhone = (value) => {
   const digits = String(value || "").replace(/\D/g, "");
-  if (/^8801\d{9}$/.test(digits)) return "0" + digits.slice(2);
+  if (/^8801\d{9}$/.test(digits)) return "0" + digits.slice(3);
   return digits;
 };
 

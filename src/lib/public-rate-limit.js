@@ -13,17 +13,19 @@ function serverApiCredentials() {
   };
 }
 
+// Vercel overwrites x-real-ip with the edge-observed client address. Do not trust
+// client-supplied CF-Connecting-IP or X-Forwarded-For values for security limits.
+export function trustedClientIp(request) {
+  return request.headers.get("x-real-ip")?.trim() || "unknown";
+}
+
 export function publicRateLimitHash(scope, ip, identity = "") {
   return createHash("sha256").update([scope, ip, identity].join(":")).digest("hex");
 }
 
 export async function consumePublicRateLimit(request, scope, identity = "", limit = 60, windowSeconds = 60) {
   const credentials = serverApiCredentials();
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
-  const ip = request.headers.get("cf-connecting-ip")?.trim()
-    || request.headers.get("x-real-ip")?.trim()
-    || forwarded
-    || "unknown";
+  const ip = trustedClientIp(request);
   const keyHash = publicRateLimitHash(scope, ip, identity);
   const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/consume_public_api_rate_limit", {
     method: "POST",
