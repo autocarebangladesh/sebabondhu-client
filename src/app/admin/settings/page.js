@@ -13,6 +13,7 @@ const settingGroups = [
   { key: "representative_settings", title: "প্রতিনিধি ব্যবস্থাপনা", hint: "প্রতিনিধিদের সাধারণ নীতিমালা", initial: { payout_cycle: "monthly", payout_after_verification: true, target_monthly_income_bdt: 25000 } }
 ];
 const emptyData = { settings: [], audit: [], categories: [], types: [], commissions: [], representativeRules: [], districts: [] };
+function authHeaders(extra = {}) { const session = JSON.parse(localStorage.getItem("sebabondhu-auth") || "null"); return { ...extra, ...(session?.access_token ? { Authorization: "Bearer " + session.access_token } : {}) }; }
 export default function AdminSettingsPage() {
   const [data, setData] = useState(emptyData);
   const [drafts, setDrafts] = useState({});
@@ -26,7 +27,7 @@ export default function AdminSettingsPage() {
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const response = await fetch("/api/admin/control-center", { cache: "no-store" });
+      const response = await fetch("/api/admin/control-center", { cache: "no-store", headers: authHeaders() });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "তথ্য আনা যায়নি।");
       setData(result);
@@ -42,7 +43,7 @@ export default function AdminSettingsPage() {
   async function send(payload, key) {
     setSaving(key); setMessage(""); setError("");
     try {
-      const response = await fetch("/api/admin/control-center", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const response = await fetch("/api/admin/control-center", { method: "PATCH", headers: authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(payload) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "সংরক্ষণ করা যায়নি।");
       setMessage(result.message || "সংরক্ষণ হয়েছে।"); await load();
