@@ -52,6 +52,6 @@ test("create-booking Edge Function ignores spoofable forwarding headers", () => 
     new URL("../supabase/functions/create-booking/index.ts", import.meta.url),
     "utf8",
   );
-  assert.match(edge, /req\\.headers\\.get\\("x-real-ip"\\)\\?\\.trim\\(\\)\\s*\\|\\|\\s*"unknown"/);
+  assert.match(edge, /req\.headers\.get\("x-real-ip"\)\?\.trim\(\)\s*\|\|\s*"unknown"/);
   assert.doesNotMatch(edge, /cf-connecting-ip|x-forwarded-for/);
 });
