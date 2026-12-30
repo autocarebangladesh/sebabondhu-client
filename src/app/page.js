@@ -59,7 +59,7 @@ export default async function HomePage() {
   const notices = settings.public_notices || {};
   const features = settings.platform_features || {};
   const contact = settings.contact_info || {};
-  const visibleMainChoices = mainChoices.filter(choice => features.show_labor !== false || choice.href !== "/workers/register" && choice.href !== "/labor-jobs/new");
+  const visibleMainChoices = mainChoices.filter(choice => (features.show_labor !== false || choice.href !== "/workers/register" && choice.href !== "/labor-jobs/new") && (features.show_services !== false || choice.href !== "/services/book"));
   const visibleMoreLinks = moreLinks.filter(link => !(features.show_shops === false && link.href === "/shops") && !(features.show_labor === false && (link.href.startsWith("/labor-jobs") || link.href === "/workers/register")));
   const siteName = branding.site_name || "সেবাবন্ধু";
   const heroTitle = home.hero_title || "আপনার কী প্রয়োজন?";
@@ -67,12 +67,15 @@ export default async function HomePage() {
   const heroDescription = home.hero_description || "সহজ বাংলায় নিজের এলাকার কাজ, শ্রমিক ও প্রয়োজনীয় সেবা খুঁজুন।";
   return (
     <main className="min-h-screen bg-base-200 pb-8">
-      <section className="bg-gradient-to-br from-violet-950 via-violet-900 to-purple-700 px-4 pb-8 pt-7 text-white sm:px-6 sm:pb-10 sm:pt-9">
+      <section className="bg-gradient-to-br from-violet-950 via-violet-900 to-purple-700 px-4 pb-8 pt-7 text-white sm:px-6 sm:pb-10 sm:pt-9" style={branding.primary_color ? { backgroundImage: "linear-gradient(135deg, #2e1065, " + branding.primary_color + ")" } : undefined}>
         <div className="mx-auto max-w-4xl">
           <div className="flex items-center justify-between gap-3">
-            <div>
+            <div className="flex items-center gap-3">
+              {branding.logo_url ? <img src={branding.logo_url} alt="" className="h-12 w-12 rounded-xl bg-white object-contain p-1" /> : null}
+              <div>
               <p className="text-xs font-bold tracking-[.18em] text-violet-200">SEBABONDHU</p>
               <h1 className="mt-1 text-3xl font-black sm:text-4xl">{siteName}</h1>
+              </div>
             </div>
             <span className="rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold">
               <MapPin size={14} className="mr-1 inline" /> ৬৪ জেলা
@@ -93,7 +96,9 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {features.maintenance_mode ? <div className="mx-auto mt-4 max-w-4xl px-3 sm:px-6"><div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-950">সেবাবন্ধুতে রক্ষণাবেক্ষণের কাজ চলছে। কিছু সেবা সাময়িকভাবে সীমিত থাকতে পারে।</div></div> : null}
       {notices.notice_active && notices.announcement ? <div className="mx-auto mt-4 max-w-4xl px-3 sm:px-6"><div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-950">{notices.announcement}</div></div> : null}
+      {notices.emergency_notice ? <div className="mx-auto mt-4 max-w-4xl px-3 sm:px-6"><div className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-950">{notices.emergency_notice}</div></div> : null}
 
       <section className="mx-auto -mt-3 max-w-4xl px-3 sm:px-6">
         <div className="grid gap-3 sm:grid-cols-3">
